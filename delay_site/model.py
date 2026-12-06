@@ -61,8 +61,11 @@ CAPACITY_NOTICE = re.compile(r"\breduced capacity\b", re.IGNORECASE)
 # "approximately 14 minutes behind schedule", "+40 minutes delayed". The unit is
 # required - the corpus also carries a bare "+25 delayed", and a number with no
 # unit beside it is not one this reads. A range takes its lower bound: "+15/20"
-# is at least fifteen and the page says "at least".
-MINUTES = re.compile(r"\+?\s*(\d{1,3})\s*(?:/\s*\d{1,3}\s*)?(?:mins?|minutes?)\b", re.IGNORECASE)
+# is at least fifteen and the page says "at least". The corpus also writes
+# "+10-15mins"; the hyphen takes no spaces, so "Update 15:03 - 10 minutes" stays 10.
+MINUTES = re.compile(
+    r"\+?\s*(\d{1,3})\s*(?:(?:/\s*|-)\d{1,3}\s*)?(?:mins?|minutes?)\b", re.IGNORECASE
+)
 
 # How far the data may lag the build before the page says so. The collector
 # pushes every six hours, so the newest data can legitimately be about seven
