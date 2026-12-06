@@ -138,6 +138,9 @@ class WhatTheSiteIsAbout(unittest.TestCase):
 class TheMinutesAreNotAdded(unittest.TestCase):
     def test_a_range_reads_as_its_lower_bound(self):
         self.assertEqual(model.claimed_minutes("Expected +15/20 minutes delayed", ""), 15)
+        self.assertEqual(model.claimed_minutes("delays of up to +10-15mins", ""), 10)
+        self.assertEqual(model.claimed_minutes("Portarlington 20-40 minute delay", ""), 20)
+        self.assertEqual(model.claimed_minutes("Update 15:03 - 10 minutes delayed", ""), 10)
 
     def test_every_wording_on_the_corpus_is_read(self):
         for text in (
