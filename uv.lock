@@ -1,11 +1,12 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
 
 [[package]]
 name = "rail-delays"
 version = "1.0.0"
 source = { virtual = "." }
+default-groups = ["dev", "site"]
 
 [package.dev-dependencies]
 dev = [
@@ -49,4 +50,4 @@ wheels = [
 [[package]]
 name = "statusui"
 version = "0.1.0"
-source = { git = "https://github.com/baz8080/statusui#7b246236baf1ea1bf595ee83a0c2c94074606c8b" }
+source = { git = "https://github.com/baz8080/statusui#52495837cfdcc53ccabba06068eb5f5450e58632" }
