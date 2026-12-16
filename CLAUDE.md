@@ -1,5 +1,9 @@
 # Working in this repository
 
+<!-- house-style:begin - managed by baz8080/baz8080-house-style; change it there, not here -->
+@.house/CLAUDE.md
+<!-- house-style:end -->
+
 Two things live here: `delay_cause`, which reads what an Irish Rail service
 message says went wrong, and `delay_site`, a static site generator that turns
 the collected notices into https://baz8080.github.io/rail-delays. **Both run on
