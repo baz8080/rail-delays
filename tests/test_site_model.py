@@ -18,8 +18,9 @@ def at(hour, minute=0, day=10, month=9):
     return datetime(2026, month, day, hour, minute, tzinfo=UTC)
 
 
-def sighting(head, text="", start="2026-09-10T09:00:00", origin="Dublin Connolly",
-             destination="Belfast", seen_at=None, legs=1):
+def sighting(
+    head, text="", start="2026-09-10T09:00:00", origin="Dublin Connolly", destination="Belfast", seen_at=None, legs=1
+):
     return model.Sighting(head, text, start, origin, destination, seen_at or at(9), legs)
 
 
@@ -60,12 +61,9 @@ class ARouteThatEmptiesOutIsStillTheSameDisruption(unittest.TestCase):
         # leg, then 4, then 10, then 7, and its first leg moved from Donabate to
         # Maynooth. Keying on the first leg made that four disruptions.
         found = [
-            sighting("Signalling Issue", origin="Donabate",
-                     destination="Lansdowne Road", seen_at=at(12), legs=1),
-            sighting("Signalling Issue", origin="Donabate",
-                     destination="Lansdowne Road", seen_at=at(13), legs=10),
-            sighting("Services Resuming", origin="Maynooth",
-                     destination="Dublin Connolly", seen_at=at(14), legs=7),
+            sighting("Signalling Issue", origin="Donabate", destination="Lansdowne Road", seen_at=at(12), legs=1),
+            sighting("Signalling Issue", origin="Donabate", destination="Lansdowne Road", seen_at=at(13), legs=10),
+            sighting("Services Resuming", origin="Maynooth", destination="Dublin Connolly", seen_at=at(14), legs=7),
         ]
         disruptions = model.group(found)
         self.assertEqual(len(disruptions), 1)
@@ -73,10 +71,8 @@ class ARouteThatEmptiesOutIsStillTheSameDisruption(unittest.TestCase):
 
     def test_an_empty_sighting_under_a_contested_start_is_matched_on_its_wording(self):
         found = [
-            sighting("Westport delayed", origin="Westport",
-                     destination="Dublin Heuston", seen_at=at(9)),
-            sighting("Galway delayed", origin="Dublin Heuston",
-                     destination="Galway (Ceannt)", seen_at=at(9)),
+            sighting("Westport delayed", origin="Westport", destination="Dublin Heuston", seen_at=at(9)),
+            sighting("Galway delayed", origin="Dublin Heuston", destination="Galway (Ceannt)", seen_at=at(9)),
             sighting("Westport delayed", origin=None, destination=None, seen_at=at(10)),
         ]
         disruptions = model.group(found)
@@ -92,14 +88,10 @@ class ARouteThatEmptiesOutIsStillTheSameDisruption(unittest.TestCase):
 class WhatTheSiteIsAbout(unittest.TestCase):
     def test_a_lift_notice_belongs_to_the_other_site(self):
         self.assertFalse(model.ours("Athy - Lift out of order", "The lifts are out of service."))
-        self.assertFalse(
-            model.ours("Connolly - Escalator out of order", "The Escalator is out of service.")
-        )
+        self.assertFalse(model.ours("Connolly - Escalator out of order", "The Escalator is out of service."))
 
     def test_a_live_test_alert_is_not_published(self):
-        self.assertFalse(
-            model.ours("Test HIM Alert Message 3 @ 10:49", "This is a Test HIM alert.")
-        )
+        self.assertFalse(model.ours("Test HIM Alert Message 3 @ 10:49", "This is a Test HIM alert."))
 
     def test_a_suspension_that_never_says_delay_is_published(self):
         # The most severe events on the corpus never use the word, so a filter
@@ -116,18 +108,21 @@ class WhatTheSiteIsAbout(unittest.TestCase):
         # - two technical faults and a bus transfer - vanished off the site.
         found = [
             sighting("Service delay +15", "Delayed due to a technical issue.", seen_at=at(9)),
-            sighting("Customer Notice: This train has reduced capacity",
-                     "Due to operational reasons, this train will operate with reduced "
-                     "capacity.", seen_at=at(10)),
+            sighting(
+                "Customer Notice: This train has reduced capacity",
+                "Due to operational reasons, this train will operate with reduced capacity.",
+                seen_at=at(10),
+            ),
         ]
         self.assertFalse(model.is_capacity(model.group(found)[0]))
 
     def test_a_reduced_capacity_notice_is_kept_apart_rather_than_dropped(self):
         found = [
-            sighting("Customer Notice: This train has reduced capacity",
-                     "Due to operational reasons, this train will operate with reduced capacity."),
-            sighting("+15mins delayed", "Delayed due to a signalling issue.",
-                     start="2026-09-10T10:00:00"),
+            sighting(
+                "Customer Notice: This train has reduced capacity",
+                "Due to operational reasons, this train will operate with reduced capacity.",
+            ),
+            sighting("+15mins delayed", "Delayed due to a signalling issue.", start="2026-09-10T10:00:00"),
         ]
         capacity = [d for d in model.group(found) if model.is_capacity(d)]
         rest = [d for d in model.group(found) if not model.is_capacity(d)]
@@ -191,9 +186,7 @@ class TheCausesComeFromEveryWording(unittest.TestCase):
 
 class TheDayRows(unittest.TestCase):
     def test_a_disruption_naming_two_families_counts_once_in_the_total(self):
-        found = [sighting(
-            "Delays", "Delayed due to a signalling issue and an earlier service delay."
-        )]
+        found = [sighting("Delays", "Delayed due to a signalling issue and an earlier service delay.")]
         rows = model.day_counts(model.group(found), "2026-09", at(17))
         row = next(r for r in rows if r["day"] == "2026-09-10")
         self.assertEqual(row["total"], 1)
@@ -205,9 +198,7 @@ class TheDayRows(unittest.TestCase):
         tenth = next(r for r in rows if r["day"] == "2026-09-10")
         eleventh = next(r for r in rows if r["day"] == "2026-09-11")
         self.assertEqual((tenth["counts"], tenth["total"]), ({"origin": 1}, 1))
-        self.assertIsNone(
-            eleventh["counts"], "a day the collector had not reached is not a quiet day"
-        )
+        self.assertIsNone(eleventh["counts"], "a day the collector had not reached is not a quiet day")
 
     def test_a_watched_day_with_nothing_listed_is_an_empty_row_and_not_no_data(self):
         rows = model.day_counts((), "2026-09", at(12, 0, day=10))

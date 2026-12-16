@@ -17,8 +17,7 @@ APOLOGY = "Iarnród Éireann Irish Rail apologise for any inconvenience caused."
 
 class TheApologyIsTemplate(unittest.TestCase):
     def test_the_house_apology_leaves_nothing_behind(self):
-        self.assertEqual(text.readable(f"The lift is out of service. {APOLOGY}"),
-                         "The lift is out of service")
+        self.assertEqual(text.readable(f"The lift is out of service. {APOLOGY}"), "The lift is out of service")
 
     def test_every_wording_on_the_corpus_goes(self):
         # Five spellings and two typos, all of them real.
@@ -44,8 +43,7 @@ class TheEditingMarks(unittest.TestCase):
     def test_an_update_stamp_is_not_part_of_what_the_notice_says(self):
         for prefix in ("Update at 17:24 - ", "Update15:52: ", "Update 11:45hrs. ", "06:00hrs. "):
             with self.subTest(prefix=prefix):
-                self.assertEqual(text.readable(prefix + "Services have resumed"),
-                                 "Services have resumed")
+                self.assertEqual(text.readable(prefix + "Services have resumed"), "Services have resumed")
 
     def test_the_writers_initials_come_off(self):
         self.assertEqual(text.readable("Bus transfers in place. -CL"), "Bus transfers in place")
@@ -78,8 +76,7 @@ class TheSentenceSplit(unittest.TestCase):
         )
 
     def test_a_hyphenated_place_pair_is_not_a_split(self):
-        self.assertEqual(text.sentences("Failed between Malahide-Donabate"),
-                         ["Failed between Malahide-Donabate"])
+        self.assertEqual(text.sentences("Failed between Malahide-Donabate"), ["Failed between Malahide-Donabate"])
 
     def test_an_empty_field_reads_as_nothing(self):
         self.assertEqual(text.sentences(None), [])

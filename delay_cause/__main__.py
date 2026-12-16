@@ -36,10 +36,7 @@ def _report(args):
             families[cause.family] += 1
             earlier = ", earlier" if cause.earlier else ""
             marker = cause.marker or "no marker"
-            print(
-                f"    {cause.category:15} {cause.role:9} [{marker}{earlier}] "
-                f"{cause.matched!r} in {cause.phrase!r}"
-            )
+            print(f"    {cause.category:15} {cause.role:9} [{marker}{earlier}] {cause.matched!r} in {cause.phrase!r}")
         for clause in reading.unread:
             print(f"    {'unread':15} {clause!r}")
         if not reading.stated:

@@ -55,8 +55,9 @@ def prose(rendered):
 
 class TheDayBands(unittest.TestCase):
     def test_the_cuts_are_the_ones_the_corpus_asked_for(self):
-        self.assertEqual([render.band(n) for n in (0, 1, 3, 4, 9, 10, 16, 40)],
-                         ["0", "1", "1", "2", "2", "3", "3", "3"])
+        self.assertEqual(
+            [render.band(n) for n in (0, 1, 3, 4, 9, 10, 16, 40)], ["0", "1", "1", "2", "2", "3", "3", "3"]
+        )
 
     def test_a_day_with_no_data_is_its_own_code(self):
         self.assertEqual(render.band(None), render.NO_DATA)
@@ -98,20 +99,21 @@ class TheMinutesAreNeverAddedUp(unittest.TestCase):
     def test_an_eased_notice_still_prints_the_worst_it_ever_claimed(self):
         # The 20 rows on the corpus where the figure is not already in the
         # quoted text, and so the only reason it is printed at all.
-        rendered = page([
-            sighting("+60mins delayed", "Delayed +60 minutes due to a signalling issue.",
-                     seen_at=at(9)),
-            sighting("+30mins delayed", "Delayed +30 minutes due to a signalling issue.",
-                     seen_at=at(10)),
-        ])
+        rendered = page(
+            [
+                sighting("+60mins delayed", "Delayed +60 minutes due to a signalling issue.", seen_at=at(9)),
+                sighting("+30mins delayed", "Delayed +30 minutes due to a signalling issue.", seen_at=at(10)),
+            ]
+        )
         self.assertIn("at least 60 minutes late", rendered)
         self.assertNotIn("at least 30 minutes late", rendered)
 
     def test_no_rendered_page_states_a_total_in_minutes(self):
         # The prototype's headline summed them and overstated by 1.26x. Nothing
         # on this page may grow one back.
-        rendered = page([SIGNALLING, sighting("+40mins", "Delayed +40 minutes due to congestion.",
-                                              start="2026-09-10T11:00:00")])
+        rendered = page(
+            [SIGNALLING, sighting("+40mins", "Delayed +40 minutes due to congestion.", start="2026-09-10T11:00:00")]
+        )
         self.assertNotRegex(prose(rendered), r"(?i)\b(total|sum|combined|altogether)\b.{0,40}min")
 
     def test_a_disruption_with_no_figure_claims_none(self):
@@ -142,11 +144,15 @@ class WhatThePageCallsThings(unittest.TestCase):
         self.assertIn("No cause given", rendered)
 
     def test_the_apology_template_does_not_reach_the_page(self):
-        rendered = page([sighting(
-            "Delayed",
-            "Delayed due to a signalling issue. Iarnród Éireann Irish Rail apologise for any "
-            "inconvenience caused.",
-        )])
+        rendered = page(
+            [
+                sighting(
+                    "Delayed",
+                    "Delayed due to a signalling issue. Iarnród Éireann Irish Rail apologise for any "
+                    "inconvenience caused.",
+                )
+            ]
+        )
         self.assertNotIn("inconvenience caused", rendered)
 
     def test_a_month_with_nothing_in_it_says_so(self):
@@ -155,11 +161,14 @@ class WhatThePageCallsThings(unittest.TestCase):
 
 class TheReducedCapacityNoticesAreNamedRatherThanDropped(unittest.TestCase):
     def test_the_count_is_printed_where_the_list_is(self):
-        found = [SIGNALLING, sighting(
-            "Customer Notice: This train has reduced capacity",
-            "Due to operational reasons, this train will operate with reduced capacity.",
-            start="2026-09-10T11:00:00",
-        )]
+        found = [
+            SIGNALLING,
+            sighting(
+                "Customer Notice: This train has reduced capacity",
+                "Due to operational reasons, this train will operate with reduced capacity.",
+                start="2026-09-10T11:00:00",
+            ),
+        ]
         rendered = page(found)
         self.assertIn("1 train had reduced capacity", rendered)
         self.assertIn("it is not counted as a disruption", rendered)
@@ -173,15 +182,13 @@ class TheMonthTabs(unittest.TestCase):
     def test_from_the_newest_page_the_archive_is_below(self):
         self.assertEqual(
             render.tabs("2026-09", ["2026-08", "2026-09"]),
-            '<a href="m/2026-08.html">August 2026</a>'
-            '<a href="index.html" class="on">September 2026</a>',
+            '<a href="m/2026-08.html">August 2026</a><a href="index.html" class="on">September 2026</a>',
         )
 
     def test_from_an_archive_page_the_newest_is_above(self):
         self.assertEqual(
             render.tabs("2026-08", ["2026-08", "2026-09"]),
-            '<a href="2026-08.html" class="on">August 2026</a>'
-            '<a href="../index.html">September 2026</a>',
+            '<a href="2026-08.html" class="on">August 2026</a><a href="../index.html">September 2026</a>',
         )
 
 
@@ -189,12 +196,14 @@ class TheBudget(unittest.TestCase):
     def test_a_month_of_disruptions_is_well_inside_it(self):
         found = []
         for n in range(120):
-            found.append(sighting(
-                f"+{n}mins delayed",
-                f"Service {n} delayed +{n} minutes due to a signalling issue on the line.",
-                start=f"2026-09-10T{n % 24:02d}:{n % 60:02d}:00",
-                seen_at=at(9),
-            ))
+            found.append(
+                sighting(
+                    f"+{n}mins delayed",
+                    f"Service {n} delayed +{n} minutes due to a signalling issue on the line.",
+                    start=f"2026-09-10T{n % 24:02d}:{n % 60:02d}:00",
+                    seen_at=at(9),
+                )
+            )
         rendered = page(found)
         self.assertLess(len(rendered.encode("utf-8")), render.BUDGET_BYTES)
 
@@ -223,10 +232,14 @@ class TheTagsOnARow(unittest.TestCase):
         # A notice re-worded from a mechanical issue into "an operational issue"
         # carried both answers at once, which read as the page contradicting
         # itself. Five disruptions on the corpus to 2026-09-12 are this shape.
-        rendered = prose(page([
-            sighting("Service CANCELLED", "Cancelled due to a mechanical issue.", seen_at=at(9)),
-            sighting("Service CANCELLED", "Cancelled due to an operational issue.", seen_at=at(10)),
-        ]))
+        rendered = prose(
+            page(
+                [
+                    sighting("Service CANCELLED", "Cancelled due to a mechanical issue.", seen_at=at(9)),
+                    sighting("Service CANCELLED", "Cancelled due to an operational issue.", seen_at=at(10)),
+                ]
+            )
+        )
         self.assertIn("Technical or mechanical fault", rendered)
         self.assertNotIn("No cause given", rendered)
 
@@ -286,11 +299,12 @@ class TheDisruptionRow(unittest.TestCase):
         self.assertIn("first listed 10 Sep,", page([SIGNALLING]))
 
     def test_a_notice_re_worded_once_is_not_re_worded_1_times(self):
-        rendered = page([
-            sighting("Delayed", "Delayed due to a signalling issue.", seen_at=at(9)),
-            sighting("Delayed further", "Delayed further due to a signalling issue.",
-                     seen_at=at(10)),
-        ])
+        rendered = page(
+            [
+                sighting("Delayed", "Delayed due to a signalling issue.", seen_at=at(9)),
+                sighting("Delayed further", "Delayed further due to a signalling issue.", seen_at=at(10)),
+            ]
+        )
         self.assertIn("re-worded once while it was listed", rendered)
 
 
@@ -301,8 +315,7 @@ class TheTemplateIsFilled(unittest.TestCase):
 
 
 def _many(n):
-    return [sighting(f"+{i}mins delayed", start=f"2026-09-10T{9 + i // 60:02d}:{i % 60:02d}:00")
-            for i in range(n)]
+    return [sighting(f"+{i}mins delayed", start=f"2026-09-10T{9 + i // 60:02d}:{i % 60:02d}:00") for i in range(n)]
 
 
 class ThePagedDisruptionList(unittest.TestCase):
