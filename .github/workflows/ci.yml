@@ -31,6 +31,9 @@ jobs:
       - name: Lint
         run: uv run ruff check
 
+      - name: Format
+        run: uv run ruff format --check
+
       # The house dash is a spaced hyphen. See CLAUDE.md.
       - name: No em dashes
         run: ./scripts/no-em-dash.sh
