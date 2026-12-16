@@ -6,11 +6,13 @@ Adds to `.house/style/`. Everything there applies.
 
 Before writing one of these again, use the one that exists:
 
-- `delay_cause.text.plain`, `readable` and `sentences`: a notice field as plain text, with the
-  apology template and the editing marks taken out, and split into sentences. Nothing reads a
-  cause from a field that has not been through `readable` (`CLAUDE.md` § Data-shape traps);
+- `delay_cause.read`: every cause a notice's head and body state;
+- `delay_cause.text.readable` and `sentences`: a notice field as plain text with the apology
+  template and the editing marks taken out, and split into sentences. `plain` only strips tags and
+  entities, so the apology's "caused" is still in it (`CLAUDE.md` § Data-shape traps);
 - `delay_site.model.DUBLIN`: the Europe/Dublin zone;
-- `delay_site.model.months`, `by_month` and `days_in`: calendar months;
+- `delay_site.model.months`, `by_month` and `days_in`: `YYYY-MM` month keys (`months` runs from
+  the start of collection to the horizon);
 - `delay_site.render._esc`: every value interpolated into the site's HTML (`html.escape`, with
   `None` as an empty string);
 - `statusui` (`when`, `stamp`, `fmt_day`, `month_label`, `assemble`, `sitemap`, `robots`): the
@@ -28,15 +30,13 @@ properties of its own.
 
 ## Style check
 
-This repo has no changed-lines style check of its own and should not grow one: the shared one
-will arrive through the house sync. Until then the pages are followed by hand and `/simplify`
-reads every round.
+No changed-lines check of its own: the shared one comes through the house sync.
 
 ## Dashes
 
 Owner's rule, writing § Punctuation: `scripts/no-em-dash.sh` refuses an en dash in a numeric range
 too, and stays a plain byte grep. A range here is written with a hyphen (`2019-2024`). The script
-reads every tracked file, so it is stricter than the page by design, the same as in lifts.
+reads every tracked file, so it is stricter than the page by design.
 
 ## Proving a sweep safe
 

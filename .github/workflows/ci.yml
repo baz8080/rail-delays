@@ -28,11 +28,11 @@ jobs:
       - name: Install dev tooling
         run: uv sync --group dev
 
-      - name: Lint
-        run: uv run ruff check
-
       - name: Format
         run: uv run ruff format --check
+
+      - name: Lint
+        run: uv run ruff check
 
       # The house dash is a spaced hyphen. See CLAUDE.md.
       - name: No em dashes
