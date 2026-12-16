@@ -1,0 +1,4 @@
+# Formatting-only commits. GitHub reads this file; locally run
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# ruff format at 120 columns for the house style
+18c7d3fcf1e132f9d76d9a39f2199ce6f2138f12
