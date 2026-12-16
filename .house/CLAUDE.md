@@ -5,11 +5,14 @@ anything under `.house/` in this repo: change it in baz8080/baz8080-house-style;
 This repo's own `CLAUDE.md` and `docs/code-style.md` add to these rules; where a repo page changes
 one, it names the rule and gives the reason.
 
-This repo is written in: python, html-css. It has no changed-lines style check yet: follow the pages by hand until the shared one arrives.
+This repo is written in: python, html-css. Its changed-lines style check is `python3 .house/style_check.py`, which CI also runs on every PR.
 
 @style/general.md
 @style/practice.md
 @style/writing.md
 @style/python.md
 @style/html-css.md
+@style/sites.md
 @workflow/pull-requests.md
+@workflow/records.md
+@workflow/sessions.md
