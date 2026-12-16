@@ -34,9 +34,9 @@ No changed-lines check of its own: the shared one comes through the house sync.
 
 ## Dashes
 
-Owner's rule, writing § Punctuation: `scripts/no-em-dash.sh` refuses an en dash in a numeric range
-too, and stays a plain byte grep. A range here is written with a hyphen (`2019-2024`). The script
-reads every tracked file, so it is stricter than the page by design.
+Owner's rule, writing § Punctuation: no en dash either, not even in a numeric range. Barry writes
+a plain hyphen wherever a dash is needed, so a range here is `2019-2024`. `scripts/no-em-dash.sh`
+holds it as a plain byte grep over every tracked file.
 
 ## Proving a sweep safe
 
