@@ -26,7 +26,10 @@ jobs:
           prune-cache: true
 
       - name: Install dev tooling
-        run: uv sync --group dev
+        run: uv sync --locked --group dev
+
+      - name: Format
+        run: uv run ruff format --check
 
       - name: Lint
         run: uv run ruff check
@@ -61,7 +64,7 @@ jobs:
           prune-cache: true
 
       - name: Sync
-        run: uv sync --all-groups
+        run: uv sync --locked --all-groups
 
       - name: Test
         env:

@@ -40,9 +40,7 @@ COLLECTION_START = datetime(2026, 8, 8, 21, 30, 55, tzinfo=UTC)
 # This site's subject is every notice that is not one of those. The lift repo
 # publishes the lift outages; a notice about both machines is theirs, not this
 # site's, and `classify` there is the pattern this mirrors.
-NOT_OURS = re.compile(
-    r"\b(lifts?|escalators?)\b.*\bout of (order|service)\b", re.IGNORECASE
-)
+NOT_OURS = re.compile(r"\b(lifts?|escalators?)\b.*\bout of (order|service)\b", re.IGNORECASE)
 
 # Live tests, published to the real feed, telling customers to ignore them.
 # Four distinct ones on the corpus. Dropped by name because that is the only
@@ -63,9 +61,7 @@ CAPACITY_NOTICE = re.compile(r"\breduced capacity\b", re.IGNORECASE)
 # unit beside it is not one this reads. A range takes its lower bound: "+15/20"
 # is at least fifteen and the page says "at least". The corpus also writes
 # "+10-15mins"; the hyphen takes no spaces, so "Update 15:03 - 10 minutes" stays 10.
-MINUTES = re.compile(
-    r"\+?\s*(\d{1,3})\s*(?:(?:/\s*|-)\d{1,3}\s*)?(?:mins?|minutes?)\b", re.IGNORECASE
-)
+MINUTES = re.compile(r"\+?\s*(\d{1,3})\s*(?:(?:/\s*|-)\d{1,3}\s*)?(?:mins?|minutes?)\b", re.IGNORECASE)
 
 # How far the data may lag the build before the page says so. The collector
 # pushes every six hours, so the newest data can legitimately be about seven
@@ -318,11 +314,7 @@ def group(found):
             if not wordings or (wordings[-1][1], wordings[-1][2]) != (sighting.head, sighting.text):
                 wordings.append((sighting.seen_at, sighting.head, sighting.text))
         latest = wordings[-1]
-        figures = [
-            m
-            for m in (claimed_minutes(head, text) for _, head, text in wordings)
-            if m is not None
-        ]
+        figures = [m for m in (claimed_minutes(head, text) for _, head, text in wordings) if m is not None]
         causes = []
         for _, head, text in wordings:
             for cause in read(head, text).causes:
@@ -357,9 +349,7 @@ def is_capacity(disruption):
     disruptions - two technical faults and a bus transfer - as seating notices,
     which took them off the site entirely.
     """
-    return all(
-        CAPACITY_NOTICE.search(f"{head} {text}") for _, head, text in disruption.updates
-    )
+    return all(CAPACITY_NOTICE.search(f"{head} {text}") for _, head, text in disruption.updates)
 
 
 def load(data_dir):
@@ -433,17 +423,21 @@ def day_counts(disruptions, ym, until, now=None):
     for number in range(1, days_in(ym) + 1):
         day = date(int(ym[:4]), int(ym[5:7]), number)
         if day > horizon_day or day < COLLECTION_START.astimezone(DUBLIN).date():
-            rows.append({
-                "day": day.isoformat(),
-                "counts": None,
-                "total": None,
-                "future": bool(today and day > today),
-            })
+            rows.append(
+                {
+                    "day": day.isoformat(),
+                    "counts": None,
+                    "total": None,
+                    "future": bool(today and day > today),
+                }
+            )
             continue
-        rows.append({
-            "day": day.isoformat(),
-            "counts": dict(listed.get(day, {})),
-            "total": total.get(day, 0),
-            "future": False,
-        })
+        rows.append(
+            {
+                "day": day.isoformat(),
+                "counts": dict(listed.get(day, {})),
+                "total": total.get(day, 0),
+                "future": False,
+            }
+        )
     return rows

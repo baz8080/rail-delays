@@ -43,7 +43,7 @@ jobs:
           prune-cache: true
 
       - name: Sync
-        run: uv sync --all-groups
+        run: uv sync --locked --all-groups
 
       - name: Build
         run: uv run python -m delay_site --data-dir lifts-data --out out/site

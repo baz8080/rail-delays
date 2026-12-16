@@ -106,8 +106,7 @@ def day_bar(rows):
 
 def legend():
     return "".join(
-        f'<span><i class="b{code}"></i>{_esc(BAND_LABEL[code])}</span>'
-        for code in ("0", "1", "2", OVER_BAND, NO_DATA)
+        f'<span><i class="b{code}"></i>{_esc(BAND_LABEL[code])}</span>' for code in ("0", "1", "2", OVER_BAND, NO_DATA)
     )
 
 
@@ -126,9 +125,7 @@ def tiles(disruptions):
         (silent, "named no cause"),
     ]
     return "".join(
-        f'<div class="tile"><div class="v">{value}</div>'
-        f'<div class="k">{_esc(key)}</div></div>'
-        for value, key in values
+        f'<div class="tile"><div class="v">{value}</div><div class="k">{_esc(key)}</div></div>' for value, key in values
     )
 
 
@@ -192,10 +189,7 @@ def case(disruption):
             else f"re-worded {times} times while it was listed, last at {last}"
         )
     if disruption.minutes is not None:
-        bits.append(
-            f"at least {disruption.minutes} "
-            f'{"minute" if disruption.minutes == 1 else "minutes"} late'
-        )
+        bits.append(f"at least {disruption.minutes} {'minute' if disruption.minutes == 1 else 'minutes'} late")
     return (
         '<div class="case">'
         '<div class="top">'
@@ -232,9 +226,7 @@ def paged_cases(disruptions):
     pages = [ordered[i : i + PAGE_SIZE] for i in range(0, len(ordered), PAGE_SIZE)]
     later = ' hidden="until-found"'
     body = "".join(
-        f'<div class="page"{"" if n == 0 else later} data-page="{n + 1}">'
-        + "".join(case(d) for d in page)
-        + "</div>"
+        f'<div class="page"{"" if n == 0 else later} data-page="{n + 1}">' + "".join(case(d) for d in page) + "</div>"
         for n, page in enumerate(pages)
     )
     if len(pages) < 2:
@@ -267,10 +259,8 @@ def month_page(ym, disruptions, corpus, months, now, template, css):
     )
     # A finished month gets a final figure, not "so far".
     so_far = " so far" if ym == _dublin(corpus.horizon).strftime("%Y-%m") else ""
-    headline = (
-        f"<b>{_esc(month_label(ym) + so_far)}:</b> "
-        f"{count} disruption{'s' if count != 1 else ''} listed"
-        + (f" across {routes} route{'s' if routes != 1 else ''}" if routes else "")
+    headline = f"<b>{_esc(month_label(ym) + so_far)}:</b> {count} disruption{'s' if count != 1 else ''} listed" + (
+        f" across {routes} route{'s' if routes != 1 else ''}" if routes else ""
     )
     return statusui.assemble(
         template,
@@ -305,14 +295,10 @@ def write(site_dir, corpus, now):
     for ym in months:
         page = month_page(ym, grouped.get(ym, []), corpus, months, now, template, css)
         newest = ym == months[-1]
-        (site_dir / "index.html" if newest else site_dir / "m" / f"{ym}.html").write_text(
-            page, encoding="utf-8"
-        )
+        (site_dir / "index.html" if newest else site_dir / "m" / f"{ym}.html").write_text(page, encoding="utf-8")
         paths.append("" if newest else f"m/{ym}.html")
 
-    (site_dir / "sitemap.xml").write_text(
-        statusui.sitemap(BASE_URL, paths, now.strftime("%Y-%m-%d")), encoding="utf-8"
-    )
+    (site_dir / "sitemap.xml").write_text(statusui.sitemap(BASE_URL, paths, now.strftime("%Y-%m-%d")), encoding="utf-8")
     (site_dir / "robots.txt").write_text(statusui.robots(BASE_URL), encoding="utf-8")
     return size_report(site_dir)
 

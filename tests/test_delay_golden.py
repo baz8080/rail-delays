@@ -19,10 +19,15 @@ import unittest
 
 from delay_cause import golden
 
-SIGNALLING = ("Service delay +15", "This service is delayed departing Dromod due to a "
-                                   "signalling issue. Update will follow.")
-CONGESTION = ("Delays", "Northbound services through Balabriggan are experiencing delays of up "
-                        "to +20mins due to congestion caused by a technical issue onboard a train.")
+SIGNALLING = (
+    "Service delay +15",
+    "This service is delayed departing Dromod due to a signalling issue. Update will follow.",
+)
+CONGESTION = (
+    "Delays",
+    "Northbound services through Balabriggan are experiencing delays of up "
+    "to +20mins due to congestion caused by a technical issue onboard a train.",
+)
 
 
 def document():
@@ -41,18 +46,14 @@ class TheDifferenceReporter(unittest.TestCase):
         self.assertEqual(golden.differences(self.stored, self.current), [])
 
     def test_a_notice_the_file_has_not_seen_is_not_a_difference(self):
-        self.current["readings"].append(
-            {"head": "Signalling issue", "text": "", "causes": [], "unread": []}
-        )
+        self.current["readings"].append({"head": "Signalling issue", "text": "", "causes": [], "unread": []})
         self.assertEqual(golden.differences(self.stored, self.current), [])
-        self.assertEqual([r["head"] for r in golden.new_notices(self.stored, self.current)],
-                         ["Signalling issue"])
+        self.assertEqual([r["head"] for r in golden.new_notices(self.stored, self.current)], ["Signalling issue"])
 
     def test_a_notice_the_corpus_no_longer_carries_is_not_a_difference(self):
         # Irish Rail edits a live banner in place, so a pinned body going missing
         # says nothing about the code, and the wording is still a test vector.
-        self.current["readings"] = [r for r in self.current["readings"]
-                                    if r["head"] != SIGNALLING[0]]
+        self.current["readings"] = [r for r in self.current["readings"] if r["head"] != SIGNALLING[0]]
         self.assertEqual(golden.differences(self.stored, self.current), [])
 
     def test_a_category_that_moved_names_the_notice_and_both_readings(self):
@@ -93,8 +94,10 @@ class TheDocumentSurvivesTheFile(unittest.TestCase):
     def test_the_document_pins_the_words_a_reading_came_from(self):
         built = document()
         congestion = next(r for r in built["readings"] if r["head"] == CONGESTION[0])
-        self.assertEqual([(c["category"], c["role"]) for c in congestion["causes"]],
-                         [("congestion", "proximate"), ("technical", "root")])
+        self.assertEqual(
+            [(c["category"], c["role"]) for c in congestion["causes"]],
+            [("congestion", "proximate"), ("technical", "root")],
+        )
         self.assertEqual(congestion["text"], CONGESTION[1])
 
 
@@ -108,8 +111,7 @@ class TheGoldenFileReplaysWhatItPinned(unittest.TestCase):
             [],
             f"the reader no longer matches {golden.PATH.name}. If the change is "
             "intended, regenerate with `python -m delay_cause --data-dir <data-dir> "
-            "golden`, read the diff, and commit it with the change:\n  "
-            + "\n  ".join(moved),
+            "golden`, read the diff, and commit it with the change:\n  " + "\n  ".join(moved),
         )
 
     def test_every_pinned_notice_replays_into_a_reading(self):

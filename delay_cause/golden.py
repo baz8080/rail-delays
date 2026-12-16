@@ -86,9 +86,7 @@ def differences(stored, current):
 
 
 def _causes(reading):
-    return "[" + ", ".join(
-        f"{c['category']}/{c['role']}({c['matched']!r})" for c in reading.get("causes", [])
-    ) + "]"
+    return "[" + ", ".join(f"{c['category']}/{c['role']}({c['matched']!r})" for c in reading.get("causes", [])) + "]"
 
 
 def new_notices(stored, current):

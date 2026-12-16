@@ -23,7 +23,4 @@ package = false
 default-groups = ["dev", "site"]
 
 [tool.ruff]
-line-length = 100
-
-[tool.ruff.lint]
-select = ["E", "F", "I", "B", "C4", "UP"]
+extend = ".house/ruff.toml"
