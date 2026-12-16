@@ -22,6 +22,7 @@ uv run python -m delay_site --data-dir <dir>              # build out/site/
 uv run python -m delay_cause --data-dir <dir> report      # every notice beside the cause it states
 uv run python -m delay_cause --data-dir <dir> unread      # clauses no rule read, and notices stating none
 uv run python -m delay_cause --data-dir <dir> golden      # regenerate tests/fixtures/delay-cause-golden.json
+uv run --group dev ruff format --check
 uv run --group dev ruff check
 uv run python -m unittest discover -s tests -t .
 ```
@@ -99,35 +100,15 @@ This is the fourth consumer, after uisce, esb and lifts, and the last in
 | The origins panel's intro, the tiles' labels and the legend all shortened on the same pass: "named something that went wrong" to "named a cause", "named no cause at all" to "named no cause", every band in the legend lost "listed" ("nothing", "1 to 3", "4 to 9", "10 or more") - the hover caption's own "nothing listed" is untouched | `notes/site.md` § Four more trims, and one word fixed |
 | The `.when` minutes badge folded into the row's `.sum` sentence. esb pulled the same span for the same reason and lifts' one is a derived figure its notices never state, so the sibling precedent the question was raised on points the other way. The figure itself stays: on 20 of 346 disruptions the quoted wording eased or dropped it, and that is the only place worst-rather-than-newest is visible | `notes/site.md` § The minutes badge folded into the row's sentence |
 | `showAge()` and its `<!--UI-JS-FRESH-->` sit in an inline script directly after the banner, not at the end of the body, so a stale sentence that wraps is in place before first paint. No `data-wait` gate: nothing else on this page changes after it | `notes/site.md` § The age is swapped in under the banner (2026-10-02) |
+| The house style applies in full, plus this repo's additions | `.house/style/`, `docs/code-style.md` |
 
 Decisions go in `notes/`, dated, with the rejected alternatives and their
 numbers. Add a row here when one closes something off - this file carries
 pointers only, never the rationale, or it becomes the thing it exists to fix.
 
-## Comments
-
-**Comment sparingly.** Say **why**, not what - never a paraphrase of the line
-below, a heading for an obviously-named block, or an explanation of a standard
-flag. Do not restate a settled decision at each site that follows it: state it
-once, in `notes/` or the PR, and let the code stand.
-
-A comment earns its place only when it records something the reader cannot see:
-an external system's behaviour, a measurement, a dependency nothing else
-records, a reason the obvious approach was rejected, or a trap that would
-otherwise be refactored away. The data-shape traps above are what that looks
-like in code.
-
-One line where one will do. If the reasoning needs a paragraph it belongs in the
-commit message, the PR, or `notes/`, not above the line. No docstring on a test
-whose name already says what it asserts, and none on a function whose name and
-signature already say it.
-
 ## Punctuation
 
-**No em dashes.** Not in the site's prose, the code comments, `notes/`, commit
-messages, PR bodies, issue bodies or the replies in a session. The house dash is
-a spaced hyphen - like this one. `scripts/no-em-dash.sh` checks the tracked
-files; the prose outside the repository is on whoever is writing it.
+`scripts/no-em-dash.sh` checks the tracked files (`docs/code-style.md` § Dashes).
 
 ## Before changing anything the site publishes
 
