@@ -769,17 +769,18 @@ Rejected:
 workflow comment, `CLAUDE.md` and the reader's stale warning still assumed that
 nothing did.
 
-Measured over the 299 gaps between builds from 2026-11-04 to 2026-12-22, taking
-the data's age as the time since the push it came from. The oldest it got on a
-healthy day was 6.4 hours. A push can be up to half an hour behind the last
-poll, so call it seven. It passed that once, on 2026-11-09, at 11.2 hours. The
-18:20Z push failed to start the build and the 23:27Z cron picked it up.
+Measured over the 299 gaps between builds from 2026-11-04 to 2026-12-22, with the
+data's age counted from the push it came from. On a healthy day the data was never
+more than 6.4 hours old. A push can be half an hour behind the last poll, so the
+real limit is about seven hours. The data got older than that once, on 2026-11-09,
+when it reached 11.2 hours. The 18:20Z push failed to start a build, and the 23:27Z
+cron picked it up.
 
-**The reader's warning drops from 24 hours to 10**, the same `STALE_AFTER` the
-build uses and the same as esb and lifts. `STALE_TO_READER` is gone. At 24 hours
-the November failure showed no warning. At 10 it shows one for the last hour or
-so, which is when something really was wrong.
+**The reader's warning now shows at 10 hours instead of 24.** That is the build's
+own `STALE_AFTER`, and the same as esb and lifts. `STALE_TO_READER` is gone. At 24
+hours the November failure showed no warning. At 10 it would have shown one for
+about the last hour.
 
-Keeping 24 was turned down. Its reason was a 17-hour gap between crons, and the
-crons are now only the fallback. It would go back up if the builds stopped being
-started by the push.
+Keeping 24 was turned down. It was chosen because of a 17-hour gap between crons,
+and the crons are now only a fallback. If pushes stop starting the builds, the
+limit should go back up.

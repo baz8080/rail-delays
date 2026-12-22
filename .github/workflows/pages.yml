@@ -1,8 +1,8 @@
 name: Build site
 
 on:
-  # lifts-data dispatches this workflow on every push, which is what keeps the site
-  # current. The crons are the fallback for a dispatch that fails, and run hours late.
+  # lifts-data starts this workflow on every push, and that keeps the site current. The
+  # crons are only a fallback for when that fails, and they run hours late.
   schedule:
     - cron: '20 7 * * *'
     - cron: '20 14 * * *'

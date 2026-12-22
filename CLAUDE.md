@@ -22,7 +22,7 @@ uv run python -m delay_site --data-dir <dir>              # build out/site/
 uv run python -m delay_cause --data-dir <dir> report      # every notice beside the cause it states
 uv run python -m delay_cause --data-dir <dir> unread      # clauses no rule read, and notices stating none
 uv run python -m delay_cause --data-dir <dir> golden      # regenerate tests/fixtures/delay-cause-golden.json
-uv run scripts/check-site.sh                              # tests and site build on current data, as statusui's CI runs them
+uv run scripts/check-site.sh                              # test and build the site on current data (statusui's CI runs this too)
 uv run --group dev ruff format --check
 uv run --group dev ruff check
 uv run python -m unittest discover -s tests -t .
@@ -85,7 +85,7 @@ This is the fourth consumer, after uisce, esb and lifts.
 | A notice's cause is read from its own clause into eleven corpus-derived categories, each with a family. A cause naming another delay is a `consequence`, never a peer of a signalling fault; "an incident on the line" is never decoded; "an operational issue" is a non-answer with its own category | `notes/cause-reading.md` |
 | No routes view, no feeds, no CSV, no shards, and nothing about when a disruption ended. Each one is a decision with a reason | `notes/site.md` § What the page does not have yet |
 | A delays site is a repository of its own reading `lifts-data`, not a second collector and not a poll target | `baz8080/lifts` `notes/delays-site.md` |
-| `lifts-data` starts this site's build on every push, and the two crons are only the fallback. The stale warning trips at 10 hours for the build and the reader alike, as on the lift site | `notes/site.md` § Each push starts a build (2026-12-22) |
+| `lifts-data` starts this site's build on every push. The two crons are only a fallback. The stale warning shows once the data is 10 hours old, as on the lift site | `notes/site.md` § Each push starts a build (2026-12-22) |
 | The page's words were read back against uisce, esb and lifts: one name per thing, the day caption merged the two ways it said "no cause", a day still to come is its own cell and not "no data", the row's bare timestamp moved inside the phrase it measures, the stale box became the reddened stamp the sibling static pages use, and the footer took esb's disclosure shape. Nothing it counts moved | `notes/site.md` § The content pass |
 | Both of Irish Rail's fields stay on a row, its headline and its body. Showing the body alone was rejected: 232 of 262 heads are not verbatim inside their body, and the head is where a platform, a held train or a bus transfer is named | `notes/site.md` § The content pass, Rejected |
 | The day bar drops `--fair`: at 22px it read as the same colour as `--good`, the way esb's own day cells found. Three bands past zero (1-3, 4-9, 10 or more) replace four, cut where 41 days of corpus splits evenly; the top band stays open-ended because nothing has reached 30. The no-data caption names the collector instead of repeating "data" next to "nothing listed" | `notes/site.md` § The day bar's colours and words, reviewed |

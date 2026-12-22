@@ -63,10 +63,10 @@ CAPACITY_NOTICE = re.compile(r"\breduced capacity\b", re.IGNORECASE)
 # "+10-15mins"; the hyphen takes no spaces, so "Update 15:03 - 10 minutes" stays 10.
 MINUTES = re.compile(r"\+?\s*(\d{1,3})\s*(?:(?:/\s*|-)\d{1,3}\s*)?(?:mins?|minutes?)\b", re.IGNORECASE)
 
-# How old the data may be before the page says so, by the build's clock or the
-# reader's. The collector pushes every six hours and each push starts a build, so
-# the newest data can legitimately be about seven hours old; a single missed push
-# shows thirteen or more. Same number and the same reasoning as the lift site's.
+# How old the data can get before the page warns about it. The build and the reader's
+# browser both use this. The collector pushes every six hours and each push starts a
+# build, so data up to about seven hours old is normal. One missed push makes it
+# thirteen or more. The lift site uses the same number for the same reason.
 STALE_AFTER = timedelta(hours=10)
 
 
