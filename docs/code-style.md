@@ -26,8 +26,8 @@ The data-shape traps in `CLAUDE.md` are what a comment worth keeping looks like 
 ## The statusui pin
 
 - **Owner's rule, pull-requests "Branch, draft, ready" 1:** the Build site workflow commits a new
-  statusui pin straight to `main`, once this site tests and builds with it. The change was looked at in
-  statusui's own PR. Nothing else in `uv.lock` moves this way.
+  statusui pin to `main` without a PR, after this site's tests and build pass. The change was
+  looked at in statusui's own PR. Nothing else in `uv.lock` moves this way.
 
 ## CSS
 

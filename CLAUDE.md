@@ -42,7 +42,7 @@ Tokens, base CSS, the row/bar/card components and the JS helpers come from
 [`../statusui`](https://github.com/baz8080/statusui), a **uv git dependency
 pinned in `uv.lock`** and inlined into every page at build by
 `statusui.assemble()`. Edit it there, by PR. Its CI tests and builds this site
-with the change, and once it merges the Build site workflow here moves the pin.
+with the change. After the merge, this site's Build site workflow moves the pin.
 This site's own rules are `delay_site/site.css`.
 
 This is the fourth consumer, after uisce, esb and lifts.
