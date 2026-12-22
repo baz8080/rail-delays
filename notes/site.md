@@ -306,6 +306,8 @@ The fix is a second step in `lifts-data`, the same three lines pointed here:
 work. Both are owner actions in another repository, so they are not done here.
 Until they are, the crons stand and a stale page says so in its own stamp.
 
+Done on 2026-09-20. § Each push starts a build.
+
 ## The day bar's colours and words, reviewed - 2026-09-17
 
 A reviewer looking at a build against live data (September 2026, 41 collected
@@ -611,6 +613,7 @@ healthy site. `STALE_TO_READER` is 24 hours, which every healthy cycle fits
 inside and a missed push or a missed build does not. The reddened stamp keeps
 the ten: it is asked at build time, where ten is still the right question.
 Found by a review pass, not by a test, because both numbers were plausible.
+Back to ten on 2026-12-22, once every push started a build. § Each push starts a build.
 
 **A redeclaration guard came with it.** The page's own script calls into three
 shared names now, and this repository never had the test the other three
@@ -759,3 +762,25 @@ Rejected:
 - **Leaving `showAge()` where it was.** Correct on a fast connection and a small
   page, which is how it went unnoticed, and wrong on exactly the stalled site
   where the sentence is long enough to wrap.
+
+## Each push starts a build (2026-12-22)
+
+`lifts-data` has started this site's build on every push since 2026-09-20. The
+workflow comment, `CLAUDE.md` and the reader's stale warning still assumed that
+nothing did.
+
+Measured over the 299 gaps between builds from 2026-11-04 to 2026-12-22, with the
+data's age counted from the push it came from. On a healthy day the data was never
+more than 6.4 hours old. A push can be half an hour behind the last poll, so the
+real limit is about seven hours. The data got older than that once, on 2026-11-09,
+when it reached 11.2 hours. The 18:20Z push failed to start a build, and the 23:27Z
+cron picked it up.
+
+**The reader's warning now shows at 10 hours instead of 24.** That is the build's
+own `STALE_AFTER`, and the same as esb and lifts. `STALE_TO_READER` is gone. At 24
+hours the November failure showed no warning. At 10 it would have shown one for
+about the last hour.
+
+Keeping 24 was turned down. It was chosen because of a 17-hour gap between crons,
+and the crons are now only a fallback. If pushes stop starting the builds, the
+limit should go back up.

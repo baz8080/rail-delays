@@ -1,12 +1,8 @@
 name: Build site
 
 on:
-  # Nothing dispatches this yet. lifts-data's build-site.yml asks for the lift
-  # site's build and only that one, so until a second step there names this
-  # workflow these two crons are the whole cadence, and they are late by design:
-  # scheduled runs land hours after their cron time and some do not land at all
-  # (none fired on 2026-09-12). What keeps the sibling sites current is the
-  # dispatch, not the cron. `notes/site.md` has what the second step needs.
+  # lifts-data starts this workflow on every push, and that keeps the site current. The
+  # crons are only a fallback for when that fails, and they run hours late.
   schedule:
     - cron: '20 7 * * *'
     - cron: '20 14 * * *'
@@ -86,11 +82,6 @@ jobs:
 
       - env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          LIFT_STATUS_DATA_DIR: ${{ github.workspace }}/lifts-data
         run: |
           git clone -q --filter=blob:none https://github.com/baz8080/statusui "$RUNNER_TEMP/statusui"
-          "$RUNNER_TEMP/statusui/scripts/take-statusui.sh" '
-            git clone -q --depth 1 https://github.com/baz8080/lifts-data
-            uv run python -m unittest discover -s tests -t .
-            uv run python -m delay_site
-          '
+          "$RUNNER_TEMP/statusui/scripts/take-statusui.sh" 'uv run scripts/check-site.sh'
