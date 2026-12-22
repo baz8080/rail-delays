@@ -41,11 +41,11 @@ skips without it; everything else runs on a bare clone.
 Tokens, base CSS, the row/bar/card components and the JS helpers come from
 [`../statusui`](https://github.com/baz8080/statusui), a **uv git dependency
 pinned in `uv.lock`** and inlined into every page at build by
-`statusui.assemble()`. Edit it there, push, then `../statusui/rollout.sh` bumps
-the pin in each site. This site's own rules are `delay_site/site.css`.
+`statusui.assemble()`. Edit it there, by PR. Its CI tests and builds this site
+with the change, and once it merges the Build site workflow here moves the pin.
+This site's own rules are `delay_site/site.css`.
 
-This is the fourth consumer, after uisce, esb and lifts, and the last in
-`rollout.sh`'s loop, which expects this checkout at `../rail-delays`.
+This is the fourth consumer, after uisce, esb and lifts.
 
 ## Data-shape traps
 

@@ -23,6 +23,12 @@ Before writing one of these again, use the one that exists:
 Beyond the list in general § Comments, a dependency nothing else records also earns a comment.
 The data-shape traps in `CLAUDE.md` are what a comment worth keeping looks like here.
 
+## The statusui pin
+
+- **Owner's rule, pull-requests "Branch, draft, ready" 1:** the Build site workflow commits a new
+  statusui pin straight to `main`, once this site's tests pass with it. The change was looked at in
+  statusui's own PR. Nothing else in `uv.lock` moves this way.
+
 ## CSS
 
 The scale and colour variables are statusui's. `delay_site/site.css` defines no custom
