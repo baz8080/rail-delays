@@ -306,6 +306,8 @@ The fix is a second step in `lifts-data`, the same three lines pointed here:
 work. Both are owner actions in another repository, so they are not done here.
 Until they are, the crons stand and a stale page says so in its own stamp.
 
+Done on 2026-09-20. § Each push starts a build.
+
 ## The day bar's colours and words, reviewed - 2026-09-17
 
 A reviewer looking at a build against live data (September 2026, 41 collected
@@ -611,6 +613,7 @@ healthy site. `STALE_TO_READER` is 24 hours, which every healthy cycle fits
 inside and a missed push or a missed build does not. The reddened stamp keeps
 the ten: it is asked at build time, where ten is still the right question.
 Found by a review pass, not by a test, because both numbers were plausible.
+Back to ten on 2026-12-22, once every push started a build. § Each push starts a build.
 
 **A redeclaration guard came with it.** The page's own script calls into three
 shared names now, and this repository never had the test the other three
@@ -759,3 +762,24 @@ Rejected:
 - **Leaving `showAge()` where it was.** Correct on a fast connection and a small
   page, which is how it went unnoticed, and wrong on exactly the stalled site
   where the sentence is long enough to wrap.
+
+## Each push starts a build (2026-12-22)
+
+`lifts-data` has started this site's build on every push since 2026-09-20. The
+workflow comment, `CLAUDE.md` and the reader's stale warning still assumed that
+nothing did.
+
+Measured over the 299 gaps between builds from 2026-11-04 to 2026-12-22, taking
+the data's age as the time since the push it came from. The oldest it got on a
+healthy day was 6.4 hours. A push can be up to half an hour behind the last
+poll, so call it seven. It passed that once, on 2026-11-09, at 11.2 hours. The
+18:20Z push failed to start the build and the 23:27Z cron picked it up.
+
+**The reader's warning drops from 24 hours to 10**, the same `STALE_AFTER` the
+build uses and the same as esb and lifts. `STALE_TO_READER` is gone. At 24 hours
+the November failure showed no warning. At 10 it shows one for the last hour or
+so, which is when something really was wrong.
+
+Keeping 24 was turned down. Its reason was a 17-hour gap between crons, and the
+crons are now only the fallback. It would go back up if the builds stopped being
+started by the push.

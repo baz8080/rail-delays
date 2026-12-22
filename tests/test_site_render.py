@@ -273,9 +273,7 @@ class TheBanner(unittest.TestCase):
         # Z rather than isoformat's +00:00, the same shape the lift site emits.
         rendered = page([SIGNALLING])
         self.assertIn('data-observed="2026-09-10T17:00:00Z"', rendered)
-        # The reader's clock, not the build's: STALE_AFTER is how far the data
-        # may lag a build, and a reader meets a page hours older than that.
-        self.assertIn('data-stale="24"', rendered)
+        self.assertIn('data-stale="10"', rendered)
 
     def test_the_age_is_swapped_in_before_the_rest_of_the_page_is_parsed(self):
         rendered = page([SIGNALLING])
