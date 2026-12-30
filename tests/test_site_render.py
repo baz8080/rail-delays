@@ -205,7 +205,7 @@ class TheBudget(unittest.TestCase):
                 )
             )
         rendered = page(found)
-        self.assertLess(len(rendered.encode("utf-8")), render.BUDGET_BYTES)
+        self.assertLess(len(rendered.encode("utf-8")), statusui.INITIAL_BUDGET)
 
 
 class ADayTheMonthHasNotReachedYet(unittest.TestCase):

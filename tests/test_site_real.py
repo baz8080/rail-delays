@@ -14,6 +14,8 @@ import unittest
 from datetime import UTC, datetime
 from pathlib import Path
 
+import statusui
+
 from delay_cause import CATEGORIES
 from delay_site import model, render
 
@@ -92,7 +94,7 @@ class TheRealCorpus(unittest.TestCase):
             render.SITE_HTML.read_text(encoding="utf-8"),
             render.SITE_CSS.read_text(encoding="utf-8"),
         )
-        self.assertLess(len(page.encode("utf-8")), render.BUDGET_BYTES)
+        self.assertLess(len(page.encode("utf-8")), statusui.INITIAL_BUDGET)
 
     def test_no_page_states_a_share_of_trains(self):
         from tests.test_site_render import prose

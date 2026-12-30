@@ -30,9 +30,6 @@ TEMPLATES = Path(__file__).parent
 SITE_HTML = TEMPLATES / "site.html"
 SITE_CSS = TEMPLATES / "site.css"
 
-# The site is meant to run for years, and the archive only grows.
-BUDGET_BYTES = 500 * 1024
-
 PAGE_SIZE = 10
 
 # Corpus-derived cuts (9 days at 1-3, 14 at 4-9, 12 at 10+). Open-ended top
@@ -304,22 +301,8 @@ def write(site_dir, corpus, now):
 
 
 def size_report(site_dir):
-    """What a cold reader downloads, as (bytes, text).
-
-    Printed on every build. The payload is the constraint these sites keep
-    having to defend, so a regression belongs in the build log.
-    """
-    site_dir = Path(site_dir)
-    initial = (site_dir / "index.html").stat().st_size
-    archive = sorted((site_dir / "m").glob("*.html"))
-    lines = [
-        f"  {'index.html':<16}{initial / 1024:8.1f} KB   (budget {BUDGET_BYTES / 1024:.0f} KB)",
-        f"  {'archive':<16}{sum(p.stat().st_size for p in archive) / 1024:8.1f} KB"
-        f"   ({len(archive)} month page{'s' if len(archive) != 1 else ''})",
-    ]
-    if initial > BUDGET_BYTES:
-        lines.append(f"  OVER BUDGET by {(initial - BUDGET_BYTES) / 1024:.1f} KB")
-    return initial, "\n".join(lines)
+    """What a reader downloads before they touch anything, as (bytes, text)."""
+    return statusui.size_report(site_dir, statusui.INITIAL_BUDGET, "m", "month pages")
 
 
 def build(data_dir, site_dir, now=None):

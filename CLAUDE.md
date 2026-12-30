@@ -129,8 +129,9 @@ stays as a test vector. Regenerate with `golden`, read the diff, commit it with
 the change.
 
 The 500 KB initial-load budget is printed by every build and asserted by the
-render tests. It holds because a reader arriving cold gets one month and never
-the archive; keep it that way.
+render tests. A PR's CI build fails if the first page is over it
+(`--fail-over-budget`). A deploy only warns. It holds because a reader arriving
+cold gets one month and never the archive; keep it that way.
 
 ## Looking at the built site
 
