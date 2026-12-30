@@ -15,8 +15,9 @@ Before writing one of these again, use the one that exists:
   the start of collection to the horizon);
 - `delay_site.render._esc`: every value interpolated into the site's HTML (`html.escape`, with
   `None` as an empty string);
-- `statusui` (`when`, `stamp`, `fmt_day`, `month_label`, `assemble`, `sitemap`, `robots`): the
-  page pieces the four status sites share (`CLAUDE.md` § The UI is shared).
+- `statusui` (`when`, `stamp`, `fmt_day`, `month_label`, `assemble`, `sitemap`, `robots`,
+  `size_report`, `budget_exit`): the page pieces and build checks the four status sites share
+  (`CLAUDE.md` § The UI is shared).
 
 ## Comments
 

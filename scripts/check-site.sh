@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests the site and builds it on current data.
-# usage: uv run scripts/check-site.sh
+# usage: uv run scripts/check-site.sh [delay_site arguments]
 # The Build site workflow runs this before taking a new statusui. statusui's CI runs it too,
 # with its own copy of statusui, so don't put `uv run` in front of the commands here.
 set -euo pipefail
@@ -13,4 +13,4 @@ if [ -z "${LIFT_STATUS_DATA_DIR:-}" ]; then
 fi
 
 python -m unittest discover -s tests -t .
-python -m delay_site
+python -m delay_site "$@"
