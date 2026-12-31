@@ -1,7 +1,7 @@
 #!/bin/sh
 # The house dash is a spaced hyphen. See CLAUDE.md, § Punctuation.
 # Tracked files only: a PR body or a chat reply is nobody's repository.
-# .house/ is the house style's copy, where a numeric range may carry an en dash.
+# .house/ is copied from the house style, which allows an en dash in a numeric range.
 #
 # The two characters are built from their UTF-8 bytes rather than written out.
 # A checker that spells its own quarry is a file git grep finds, and this one
