@@ -784,3 +784,26 @@ about the last hour.
 Keeping 24 was turned down. It was chosen because of a 17-hour gap between crons,
 and the crons are now only a fallback. If pushes stop starting the builds, the
 limit should go back up.
+
+## The day row says which kind of day it is (2026-12-31)
+
+Measured, from the code quality review of December 2026. A day is watched,
+missed or still to come. `model.DayRow` now says which in `status`, and has a
+`total`. Before, the row was a dict with `counts: None`, `total: None` and a
+`future` flag. The caption, the bar and `band(None)` each worked out the kind of
+day again.
+
+The family breakdown is gone from the row too. No page had read it since the
+caption stopped naming families on 2026-09-17. "The day bar" still applies if a
+breakdown is ever shown again. A disruption can count in two families, so never
+add them up.
+
+`day_counts` needs `now`. Without it, every day after the horizon read as missed
+by the collector. Only tests left it out. `data-page` is gone from the list's
+pages. No script, stylesheet or test read it. `render.EMPTY_LABEL` is now
+`UNWATCHED_LABEL`, beside `UNWATCHED_CODE`.
+
+The site was built from `lifts-data` on two fixed dates. 31 December is still to
+come in one and missed in the other. 2 of 7 files are byte-identical. The 5
+pages differ only by `data-page` and the pager's script. In Chromium the pager
+shows the same pages and scrolls on the same clicks.

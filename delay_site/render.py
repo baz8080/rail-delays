@@ -47,11 +47,12 @@ BAND_LABEL = {
     NO_DATA: "no data",
 }
 
-# NO_DATA names the collector, not "data", so it doesn't echo "nothing
-# listed" two cells over.
-EMPTY_LABEL = {
-    NO_DATA: "the collector missed this day",
-    FUTURE: "still to come",
+UNWATCHED_CODE = {model.MISSED: NO_DATA, model.STILL_TO_COME: FUTURE}
+
+# A missed day names the collector: "no data" read like "nothing listed".
+UNWATCHED_LABEL = {
+    model.MISSED: "the collector missed this day",
+    model.STILL_TO_COME: "still to come",
 }
 
 
@@ -59,9 +60,7 @@ month_label = statusui.month_label
 
 
 def band(count):
-    """The day-cell code for a day's disruption count, or no-data for None."""
-    if count is None:
-        return NO_DATA
+    """The day-cell code for a watched day's disruption count."""
     for limit, code in BANDS:
         if count < limit:
             return code
@@ -83,21 +82,24 @@ def _short(when):
 def day_caption(row):
     """A plain count, not a family breakdown - a fault and its own knock-on
     would count in both and could say more than the total."""
-    counts = row["counts"]
-    if counts is None:
-        return EMPTY_LABEL[FUTURE if row.get("future") else NO_DATA]
-    total = row["total"]
-    if not total:
+    if row.status != model.WATCHED:
+        return UNWATCHED_LABEL[row.status]
+    if not row.total:
         return "nothing listed"
-    return f"{total} disruption" + ("" if total == 1 else "s")
+    return f"{row.total} disruption" + ("" if row.total == 1 else "s")
+
+
+def day_code(row):
+    if row.status != model.WATCHED:
+        return UNWATCHED_CODE[row.status]
+    return band(row.total)
 
 
 def day_bar(rows):
     cells = []
     for row in rows:
-        code = FUTURE if row.get("future") else band(row["total"])
-        cap = f"{statusui.fmt_day(row['day'])}: {day_caption(row)}"
-        cells.append(f'<i class="b{code}" data-cap="{_esc(cap)}"></i>')
+        caption = f"{statusui.fmt_day(row.day)}: {day_caption(row)}"
+        cells.append(f'<i class="b{day_code(row)}" data-cap="{_esc(caption)}"></i>')
     return "".join(cells)
 
 
@@ -214,6 +216,11 @@ def tabs(month_key, months):
     return out
 
 
+def _page_of_cases(page_disruptions, starts_hidden):
+    hidden = ' hidden="until-found"' if starts_hidden else ""
+    return f'<div class="page"{hidden}>' + "".join(case(disruption) for disruption in page_disruptions) + "</div>"
+
+
 def paged_cases(disruptions):
     """Page 1 renders visible, so a reader with no JS still gets the newest
     page; `pageDelays()` moves between the rest, and find-in-page reaches them."""
@@ -221,13 +228,7 @@ def paged_cases(disruptions):
     if not ordered:
         return '<p class="empty">No disruption notice was listed this month.</p>'
     pages = [ordered[i : i + PAGE_SIZE] for i in range(0, len(ordered), PAGE_SIZE)]
-    hidden_attribute = ' hidden="until-found"'
-    body = "".join(
-        f'<div class="page"{"" if page_index == 0 else hidden_attribute} data-page="{page_index + 1}">'
-        + "".join(case(d) for d in page)
-        + "</div>"
-        for page_index, page in enumerate(pages)
-    )
+    body = "".join(_page_of_cases(page, starts_hidden=page_index > 0) for page_index, page in enumerate(pages))
     if len(pages) < 2:
         return body
     return (
@@ -239,16 +240,16 @@ def paged_cases(disruptions):
     )
 
 
-def month_page(month_key, disruptions, corpus, months, now, template, css):
-    rows = model.day_counts(corpus.disruptions, month_key, corpus.horizon, now)
-    cases = paged_cases(disruptions)
+def month_page(month_key, month_disruptions, corpus, months, now, template, css):
+    rows = model.day_counts(month_disruptions, month_key, corpus.horizon, now)
+    cases = paged_cases(month_disruptions)
     # The no-JS read. freshness() replaces it in the browser, where the same
     # question can be put to the reader's own clock.
     observed = statusui.stamp(corpus.horizon)
     if now - corpus.horizon > model.STALE_AFTER:
         observed = f'<span class="stale">{observed}</span>'
-    routes = routes_named(disruptions)
-    count = len(disruptions)
+    routes = routes_named(month_disruptions)
+    count = len(month_disruptions)
     capacity = sum(1 for d in corpus.capacity if d.day.strftime("%Y-%m") == month_key)
     capacity_note = (
         f"{capacity} train{'s' if capacity != 1 else ''} had reduced capacity, but "
@@ -273,10 +274,10 @@ def month_page(month_key, disruptions, corpus, months, now, template, css):
             "OBSERVED": f"{corpus.horizon:%Y-%m-%dT%H:%M:00Z}",
             "STALE-HOURS": f"{model.STALE_AFTER.total_seconds() / 3600:g}",
             "TABS": tabs(month_key, months),
-            "TILES": tiles(disruptions),
+            "TILES": tiles(month_disruptions),
             "BAR": day_bar(rows),
             "LEGEND": legend(),
-            "ORIGINS": origins_panel(disruptions),
+            "ORIGINS": origins_panel(month_disruptions),
             "CASES": cases,
             "CAPACITY": _esc(capacity_note),
         },
@@ -294,11 +295,10 @@ def write(site_dir, corpus, now):
     paths = []
     for month_key in months:
         page = month_page(month_key, grouped.get(month_key, []), corpus, months, now, template, css)
-        is_newest = month_key == months[-1]
-        (site_dir / "index.html" if is_newest else site_dir / "m" / f"{month_key}.html").write_text(
-            page, encoding="utf-8"
-        )
-        paths.append("" if is_newest else f"m/{month_key}.html")
+        # The newest month is the front page, which the sitemap lists as "".
+        sitemap_path = "" if month_key == months[-1] else f"m/{month_key}.html"
+        (site_dir / (sitemap_path or "index.html")).write_text(page, encoding="utf-8")
+        paths.append(sitemap_path)
 
     (site_dir / "sitemap.xml").write_text(statusui.sitemap(BASE_URL, paths, now.strftime("%Y-%m-%d")), encoding="utf-8")
     (site_dir / "robots.txt").write_text(statusui.robots(BASE_URL), encoding="utf-8")

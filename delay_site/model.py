@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import NamedTuple
@@ -387,51 +387,34 @@ def days_in(month_key):
     return (nxt - date(year, month, 1)).days
 
 
-def day_counts(disruptions, month_key, until, now=None):
-    """One row per day of the month: how many were listed, and of what families.
+# The kinds of day in a month's bar.
+WATCHED = "watched"
+MISSED = "missed"
+STILL_TO_COME = "still to come"
 
-    `total` and `counts` are separate because a disruption can name two families
-    - a signalling fault and the knock-on it caused - and would then be counted
-    twice by anything summing the breakdown. Seven days in September 2026 read
-    one too high that way, and one of them was painted a band too dark.
 
-    A day past the horizon has no row at all rather than a zero: the collector
-    had not reached it, and a chart that draws nothing and a chart that draws
-    zero say different things.
+class DayRow(NamedTuple):
+    day: str  # an ISO date
+    status: str  # WATCHED, MISSED or STILL_TO_COME
+    total: int | None  # disruptions listed, on a watched day
 
-    A day that has not started yet is marked `future` and says so instead. Given
-    `now` it is the same distinction the three sibling sites draw, and without it
-    two thirds of a live month reads as data somebody failed to collect.
+
+def day_counts(disruptions, month_key, horizon, now):
+    """One row per day of the month, with how many disruptions were listed on it.
+
+    A day before the first poll or after the horizon has no total. Drawing
+    nothing and drawing zero say different things. Such a day is still to come
+    if it is after `now`, and missed if not.
     """
-    horizon_day = until.astimezone(DUBLIN).date()
-    today = now.astimezone(DUBLIN).date() if now else None
+    first_day = COLLECTION_START.astimezone(DUBLIN).date()
+    horizon_day = horizon.astimezone(DUBLIN).date()
+    today = now.astimezone(DUBLIN).date()
+    total_by_day = Counter(disruption.day for disruption in disruptions)
     rows = []
-    listed = defaultdict(lambda: defaultdict(int))
-    total = defaultdict(int)
-    for disruption in disruptions:
-        if disruption.day.strftime("%Y-%m") != month_key:
-            continue
-        total[disruption.day] += 1
-        for family in disruption.families or (None,):
-            listed[disruption.day][family] += 1
     for number in range(1, days_in(month_key) + 1):
         day = date(int(month_key[:4]), int(month_key[5:7]), number)
-        if day > horizon_day or day < COLLECTION_START.astimezone(DUBLIN).date():
-            rows.append(
-                {
-                    "day": day.isoformat(),
-                    "counts": None,
-                    "total": None,
-                    "future": bool(today and day > today),
-                }
-            )
-            continue
-        rows.append(
-            {
-                "day": day.isoformat(),
-                "counts": dict(listed.get(day, {})),
-                "total": total.get(day, 0),
-                "future": False,
-            }
-        )
+        if first_day <= day <= horizon_day:
+            rows.append(DayRow(day.isoformat(), WATCHED, total_by_day[day]))
+        else:
+            rows.append(DayRow(day.isoformat(), STILL_TO_COME if day > today else MISSED, None))
     return rows

@@ -186,48 +186,37 @@ class TheCausesComeFromEveryWording(unittest.TestCase):
         self.assertEqual(len(model.group(found)[0].causes), 1)
 
 
+def rows_by_day(disruptions, month_key, horizon, now=None):
+    """The month's day rows by ISO date. The clock is at the horizon unless given."""
+    return {row.day: row for row in model.day_counts(disruptions, month_key, horizon, now or horizon)}
+
+
 class TheDayRows(unittest.TestCase):
     def test_a_disruption_naming_two_families_counts_once_in_the_total(self):
         found = [sighting("Delays", "Delayed due to a signalling issue and an earlier service delay.")]
-        rows = model.day_counts(model.group(found), "2026-09", at(17))
-        row = next(r for r in rows if r["day"] == "2026-09-10")
-        self.assertEqual(row["total"], 1)
-        self.assertEqual(sum(row["counts"].values()), 2)
+        disruptions = model.group(found)
+        self.assertEqual(len(disruptions[0].families), 2)
+        rows = rows_by_day(disruptions, "2026-09", horizon=at(17))
+        self.assertEqual(rows["2026-09-10"].total, 1)
 
-    def test_a_day_past_the_horizon_has_no_row_rather_than_a_zero(self):
+    def test_a_day_between_the_horizon_and_the_clock_is_missed_and_has_no_total(self):
         found = [sighting("Delayed", "Due to a signalling issue.", seen_at=at(9, 0, day=10))]
-        rows = model.day_counts(model.group(found), "2026-09", at(12, 0, day=10))
-        tenth = next(r for r in rows if r["day"] == "2026-09-10")
-        eleventh = next(r for r in rows if r["day"] == "2026-09-11")
-        self.assertEqual((tenth["counts"], tenth["total"]), ({"origin": 1}, 1))
-        self.assertIsNone(eleventh["counts"], "a day the collector had not reached is not a quiet day")
+        rows = rows_by_day(model.group(found), "2026-09", horizon=at(12, 0, day=10), now=at(17, 0, day=12))
+        self.assertEqual(rows["2026-09-10"], model.DayRow("2026-09-10", model.WATCHED, 1))
+        self.assertEqual(rows["2026-09-11"], model.DayRow("2026-09-11", model.MISSED, None))
 
-    def test_a_watched_day_with_nothing_listed_is_an_empty_row_and_not_no_data(self):
-        rows = model.day_counts((), "2026-09", at(12, 0, day=10))
-        self.assertEqual(next(r for r in rows if r["day"] == "2026-09-09")["counts"], {})
+    def test_a_watched_day_with_nothing_listed_has_a_total_of_zero(self):
+        rows = rows_by_day((), "2026-09", horizon=at(12, 0, day=10))
+        self.assertEqual(rows["2026-09-09"], model.DayRow("2026-09-09", model.WATCHED, 0))
 
-    def test_days_before_the_first_poll_are_no_data(self):
-        rows = model.day_counts((), "2026-08", at(12, 0, day=31, month=8))
-        self.assertIsNone(next(r for r in rows if r["day"] == "2026-08-01")["counts"])
-        self.assertEqual(next(r for r in rows if r["day"] == "2026-08-09")["counts"], {})
+    def test_days_before_the_first_poll_are_missed(self):
+        rows = rows_by_day((), "2026-08", horizon=at(12, 0, day=31, month=8))
+        self.assertEqual(rows["2026-08-01"].status, model.MISSED)
+        self.assertEqual(rows["2026-08-09"].status, model.WATCHED)
 
-
-class TheDaysOfAMonth(unittest.TestCase):
-    def test_a_day_past_the_clock_is_marked_still_to_come(self):
-        rows = {r["day"]: r for r in model.day_counts([], "2026-09", at(17), now=at(17))}
-        self.assertTrue(rows["2026-09-30"]["future"])
-        self.assertIsNone(rows["2026-09-30"]["counts"])
-
-    def test_a_day_the_collector_never_reached_is_not(self):
-        # Before the first poll, and inside a month the clock has passed: no
-        # data, which is a different fact from a day that has not happened.
-        rows = {r["day"]: r for r in model.day_counts([], "2026-08", at(17), now=at(17))}
-        self.assertFalse(rows["2026-08-01"]["future"])
-        self.assertIsNone(rows["2026-08-01"]["counts"])
-
-    def test_without_a_clock_nothing_is_in_the_future(self):
-        rows = model.day_counts([], "2026-09", at(17))
-        self.assertEqual([r for r in rows if r["future"]], [])
+    def test_a_day_past_the_clock_is_still_to_come(self):
+        rows = rows_by_day([], "2026-09", horizon=at(17))
+        self.assertEqual(rows["2026-09-30"], model.DayRow("2026-09-30", model.STILL_TO_COME, None))
 
 
 if __name__ == "__main__":
