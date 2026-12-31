@@ -202,13 +202,13 @@ def case(disruption):
 def tabs(month_key, months):
     """The month links, relative to the page they sit on."""
     newest_month = months[-1]
-    here_is_newest = month_key == newest_month
+    is_newest = month_key == newest_month
     out = ""
     for other in months:
         if other == newest_month:
-            href = "index.html" if here_is_newest else "../index.html"
+            href = "index.html" if is_newest else "../index.html"
         else:
-            href = f"m/{other}.html" if here_is_newest else f"{other}.html"
+            href = f"m/{other}.html" if is_newest else f"{other}.html"
         on = ' class="on"' if other == month_key else ""
         out += f'<a href="{_esc(href)}"{on}>{_esc(month_label(other))}</a>'
     return out
