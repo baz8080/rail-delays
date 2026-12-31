@@ -81,7 +81,7 @@ class TheRealCorpus(unittest.TestCase):
             self.skipTest("too few disruptions in the newest month to judge the bands")
         rows = model.day_counts(self.corpus.disruptions, self.months[-1], self.corpus.horizon)
         watched = [r for r in rows if r["counts"] is not None]
-        bands = {render.band(sum(r["counts"].values())) for r in watched}
+        bands = {render.band(r["total"]) for r in watched}
         self.assertGreaterEqual(len(bands), 3, "the day bar is nearly one colour")
 
     def test_the_newest_month_is_inside_the_budget(self):
