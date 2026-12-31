@@ -1,6 +1,7 @@
 #!/bin/sh
 # The house dash is a spaced hyphen. See CLAUDE.md, § Punctuation.
 # Tracked files only: a PR body or a chat reply is nobody's repository.
+# .house/ is copied from the house style, which allows an en dash in a numeric range.
 #
 # The two characters are built from their UTF-8 bytes rather than written out.
 # A checker that spells its own quarry is a file git grep finds, and this one
@@ -10,7 +11,7 @@ set -eu
 cd "$(dirname "$0")/.."
 em=$(printf '\342\200\224')
 en=$(printf '\342\200\223')
-if git grep -n -e "$em" -e "$en" -- . ; then
+if git grep -n -e "$em" -e "$en" -- . ':!.house/' ; then
     echo "dash found above; the house dash is a spaced hyphen - like this" >&2
     exit 1
 fi
