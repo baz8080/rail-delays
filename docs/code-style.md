@@ -43,7 +43,7 @@ No changed-lines check of its own: the shared one comes through the house sync.
 
 Owner's rule, writing § Punctuation: no en dash either, not even in a numeric range. Barry writes
 a plain hyphen wherever a dash is needed, so a range here is `2019-2024`. `scripts/no-em-dash.sh`
-holds it as a plain byte grep over every tracked file.
+holds it as a plain byte grep over every tracked file outside `.house/`.
 
 ## Proving a sweep safe
 
