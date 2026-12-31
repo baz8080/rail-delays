@@ -27,11 +27,11 @@ def corpus(found, horizon=None):
     )
 
 
-def page(found, ym="2026-09", horizon=None, now=None):
+def page(found, month_key="2026-09", horizon=None, now=None):
     built = corpus(found, horizon)
     return render.month_page(
-        ym,
-        [d for d in built.disruptions if d.day.strftime("%Y-%m") == ym],
+        month_key,
+        [d for d in built.disruptions if d.day.strftime("%Y-%m") == month_key],
         built,
         model.months(built.disruptions, built.horizon),
         now or datetime(2026, 9, 11, 17, 0, tzinfo=UTC),
@@ -156,7 +156,7 @@ class WhatThePageCallsThings(unittest.TestCase):
         self.assertNotIn("inconvenience caused", rendered)
 
     def test_a_month_with_nothing_in_it_says_so(self):
-        self.assertIn("No disruption notice was listed", page([SIGNALLING], ym="2026-08"))
+        self.assertIn("No disruption notice was listed", page([SIGNALLING], month_key="2026-08"))
 
 
 class TheReducedCapacityNoticesAreNamedRatherThanDropped(unittest.TestCase):
@@ -252,7 +252,7 @@ class TheBanner(unittest.TestCase):
         self.assertIn("September 2026 so far:", page([SIGNALLING]))
 
     def test_a_finished_month_states_a_final_figure(self):
-        rendered = page([SIGNALLING], ym="2026-08")
+        rendered = page([SIGNALLING], month_key="2026-08")
         self.assertIn("August 2026:", rendered)
         self.assertNotIn("August 2026 so far", rendered)
 

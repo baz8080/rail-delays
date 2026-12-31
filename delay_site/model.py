@@ -40,7 +40,7 @@ COLLECTION_START = datetime(2026, 8, 8, 21, 30, 55, tzinfo=UTC)
 # This site's subject is every notice that is not one of those. The lift repo
 # publishes the lift outages; a notice about both machines is theirs, not this
 # site's, and `classify` there is the pattern this mirrors.
-NOT_OURS = re.compile(r"\b(lifts?|escalators?)\b.*\bout of (order|service)\b", re.IGNORECASE)
+LIFT_OR_ESCALATOR_OUTAGE = re.compile(r"\b(lifts?|escalators?)\b.*\bout of (order|service)\b", re.IGNORECASE)
 
 # Live tests, published to the real feed, telling customers to ignore them.
 # Four distinct ones on the corpus. Dropped by name because that is the only
@@ -146,7 +146,7 @@ def _parse_run(line):
     return seen_at.replace(tzinfo=UTC), items
 
 
-def ours(head, text):
+def belongs_on_this_site(head, text):
     """Whether a notice is this site's subject.
 
     Everything the feed carries except the lift and escalator outages, which
@@ -160,7 +160,7 @@ def ours(head, text):
         return False
     # Each field on its own: the pattern spans words, and run together a head
     # naming a lift would pair with an "out of service" halfway down the body.
-    return not (NOT_OURS.search(head) or NOT_OURS.search(text))
+    return not (LIFT_OR_ESCALATOR_OUTAGE.search(head) or LIFT_OR_ESCALATOR_OUTAGE.search(text))
 
 
 def sightings(data_dir):
@@ -179,7 +179,7 @@ def sightings(data_dir):
                         continue
                     head = (item.get("head") or "").strip()
                     text = (item.get("text") or "").strip()
-                    if not ours(head, text):
+                    if not belongs_on_this_site(head, text):
                         continue
                     stops = item.get("eventStops") or []
                     first = stops[0] if stops and isinstance(stops[0], dict) else {}
@@ -368,9 +368,9 @@ def months(disruptions, until):
         out.append(cursor.strftime("%Y-%m"))
         cursor = (cursor.replace(day=28) + timedelta(days=7)).replace(day=1)
     for disruption in disruptions:
-        ym = disruption.day.strftime("%Y-%m")
-        if ym not in out:
-            out.append(ym)
+        month_key = disruption.day.strftime("%Y-%m")
+        if month_key not in out:
+            out.append(month_key)
     return sorted(set(out))
 
 
@@ -381,13 +381,13 @@ def by_month(disruptions):
     return grouped
 
 
-def days_in(ym):
-    year, month = int(ym[:4]), int(ym[5:7])
+def days_in(month_key):
+    year, month = int(month_key[:4]), int(month_key[5:7])
     nxt = date(year + month // 12, month % 12 + 1, 1)
     return (nxt - date(year, month, 1)).days
 
 
-def day_counts(disruptions, ym, until, now=None):
+def day_counts(disruptions, month_key, until, now=None):
     """One row per day of the month: how many were listed, and of what families.
 
     `total` and `counts` are separate because a disruption can name two families
@@ -409,13 +409,13 @@ def day_counts(disruptions, ym, until, now=None):
     listed = defaultdict(lambda: defaultdict(int))
     total = defaultdict(int)
     for disruption in disruptions:
-        if disruption.day.strftime("%Y-%m") != ym:
+        if disruption.day.strftime("%Y-%m") != month_key:
             continue
         total[disruption.day] += 1
         for family in disruption.families or (None,):
             listed[disruption.day][family] += 1
-    for number in range(1, days_in(ym) + 1):
-        day = date(int(ym[:4]), int(ym[5:7]), number)
+    for number in range(1, days_in(month_key) + 1):
+        day = date(int(month_key[:4]), int(month_key[5:7]), number)
         if day > horizon_day or day < COLLECTION_START.astimezone(DUBLIN).date():
             rows.append(
                 {

@@ -90,20 +90,20 @@ function pageDelays() {
     var prev = pager.querySelector(".prev");
     var next = pager.querySelector(".next");
     var current = 0;
-    var show = function (i, found) {
-      if (i !== current) pages[current].setAttribute("hidden", "until-found");
-      pages[i].hidden = false;
-      current = i;
-      label.textContent = "Page " + (i + 1) + " of " + pages.length;
-      prev.disabled = i === 0;
-      next.disabled = i === pages.length - 1;
+    var show = function (pageIndex, alreadyScrolled) {
+      if (pageIndex !== current) pages[current].setAttribute("hidden", "until-found");
+      pages[pageIndex].hidden = false;
+      current = pageIndex;
+      label.textContent = "Page " + (pageIndex + 1) + " of " + pages.length;
+      prev.disabled = pageIndex === 0;
+      next.disabled = pageIndex === pages.length - 1;
       // a find has already scrolled to its match
-      if (!found) pager.scrollIntoView({block: "nearest"});
+      if (!alreadyScrolled) pager.scrollIntoView({block: "nearest"});
     };
     prev.addEventListener("click", function () { show(current - 1); });
     next.addEventListener("click", function () { show(current + 1); });
-    pages.forEach(function (page, i) {
-      page.addEventListener("beforematch", function () { show(i, true); });
+    pages.forEach(function (page, pageIndex) {
+      page.addEventListener("beforematch", function () { show(pageIndex, true); });
     });
   });
 }

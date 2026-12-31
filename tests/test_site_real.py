@@ -41,8 +41,8 @@ class TheRealCorpus(unittest.TestCase):
     def test_every_disruption_lands_in_exactly_one_month(self):
         placed = sum(len(v) for v in self.by_month.values())
         self.assertEqual(placed, len(self.corpus.disruptions))
-        for ym in self.by_month:
-            self.assertIn(ym, self.months)
+        for month_key in self.by_month:
+            self.assertIn(month_key, self.months)
 
     def test_no_lift_or_escalator_notice_reaches_this_site(self):
         # The sibling site publishes those, and a notice appearing on both would
@@ -99,17 +99,17 @@ class TheRealCorpus(unittest.TestCase):
     def test_no_page_states_a_share_of_trains(self):
         from tests.test_site_render import prose
 
-        for ym in self.months:
+        for month_key in self.months:
             page = render.month_page(
-                ym,
-                self.by_month.get(ym, []),
+                month_key,
+                self.by_month.get(month_key, []),
                 self.corpus,
                 self.months,
                 datetime.now(tz=UTC),
                 render.SITE_HTML.read_text(encoding="utf-8"),
                 render.SITE_CSS.read_text(encoding="utf-8"),
             )
-            with self.subTest(month=ym):
+            with self.subTest(month=month_key):
                 self.assertNotRegex(prose(page), r"\d\s*%")
 
 
