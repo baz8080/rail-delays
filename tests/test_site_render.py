@@ -59,22 +59,25 @@ class TheDayBands(unittest.TestCase):
             [render.band(n) for n in (0, 1, 3, 4, 9, 10, 16, 40)], ["0", "1", "1", "2", "2", "3", "3", "3"]
         )
 
-    def test_a_day_with_no_data_is_its_own_code(self):
-        self.assertEqual(render.band(None), render.NO_DATA)
+    def test_a_missed_day_is_its_own_code(self):
+        missed = model.DayRow("2026-08-01", model.MISSED, None)
+        self.assertEqual(render.day_code(missed), render.NO_DATA)
 
-    def test_no_data_and_nothing_listed_are_different_cells(self):
-        self.assertNotEqual(render.band(None), render.band(0))
+    def test_a_missed_day_and_nothing_listed_are_different_cells(self):
+        missed = model.DayRow("2026-08-01", model.MISSED, None)
+        quiet = model.DayRow("2026-09-10", model.WATCHED, 0)
+        self.assertNotEqual(render.day_code(missed), render.day_code(quiet))
 
     def test_a_caption_is_a_plain_count(self):
         # A family breakdown sat here once and read as a sentence competing
         # with the row below it - a reviewer called it "awful" on sight, and
         # it could overstate the day besides: one disruption naming a fault
         # and the knock-on it caused counted in both families.
-        row = {"day": "2026-09-10", "counts": {"origin": 3, "consequence": 1}, "total": 4}
+        row = model.DayRow("2026-09-10", model.WATCHED, 4)
         self.assertEqual(render.day_caption(row), "4 disruptions")
 
     def test_a_single_disruption_is_not_plural(self):
-        row = {"day": "2026-09-10", "counts": {"origin": 1}, "total": 1}
+        row = model.DayRow("2026-09-10", model.WATCHED, 1)
         self.assertEqual(render.day_caption(row), "1 disruption")
 
 
@@ -217,8 +220,8 @@ class ADayTheMonthHasNotReachedYet(unittest.TestCase):
     """
 
     def test_it_says_still_to_come_rather_than_no_data(self):
-        future = {"day": "2026-09-30", "counts": None, "total": None, "future": True}
-        missed = {"day": "2026-08-01", "counts": None, "total": None, "future": False}
+        future = model.DayRow("2026-09-30", model.STILL_TO_COME, None)
+        missed = model.DayRow("2026-08-01", model.MISSED, None)
         self.assertEqual(render.day_caption(future), "still to come")
         self.assertEqual(render.day_caption(missed), "the collector missed this day")
 

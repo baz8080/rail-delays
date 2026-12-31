@@ -79,9 +79,8 @@ class TheRealCorpus(unittest.TestCase):
         newest = self.by_month.get(self.months[-1], [])
         if len(newest) < 20:
             self.skipTest("too few disruptions in the newest month to judge the bands")
-        rows = model.day_counts(self.corpus.disruptions, self.months[-1], self.corpus.horizon)
-        watched = [r for r in rows if r["counts"] is not None]
-        bands = {render.band(r["total"]) for r in watched}
+        rows = model.day_counts(newest, self.months[-1], self.corpus.horizon, self.corpus.horizon)
+        bands = {render.band(row.total) for row in rows if row.status == model.WATCHED}
         self.assertGreaterEqual(len(bands), 3, "the day bar is nearly one colour")
 
     def test_the_newest_month_is_inside_the_budget(self):

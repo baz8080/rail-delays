@@ -415,13 +415,6 @@ carries its cause - so nothing is lost, only a sentence that was answering a
 question a box hover does not need to answer. `FAMILY_LABEL` left `render.py`
 with it: nothing else read it.
 
-Two more words changed on the same pass. "Every day of September 2026" became
-"September 2026" - the tabs above it and the banner both already say the
-month, and the heading did not need a fourth restatement in three words.
-"Hover a day in a bar for its detail," which had matched uisce's own hint
-character for character since the last review, was pointed back to plainer
-words: "Hover over a day for details."
-
 ## The knock-on chip shortened - 2026-09-17
 
 "Knock-on from an earlier service" became "Knock-on delay" on the same review
@@ -784,3 +777,32 @@ about the last hour.
 Keeping 24 was turned down. It was chosen because of a 17-hour gap between crons,
 and the crons are now only a fallback. If pushes stop starting the builds, the
 limit should go back up.
+
+## The day row says which kind of day it is (2026-12-31)
+
+Measured, from the code quality review of December 2026. A day is watched,
+missed or still to come, and the row now says which: `model.DayRow` has a
+`status` and a `total`. Before, the row was a dict with `counts: None`,
+`total: None` and a `future` flag, and the caption, the bar and `band(None)`
+each worked the kind of day out again.
+
+The family breakdown left the row with it. Nothing on a page had read it since
+the caption stopped naming families on 2026-09-17. "The day bar" still
+holds for anything that shows a breakdown again: a disruption can count in two
+families, so the breakdown is never summed.
+
+`day_counts` needs `now`. Left out, every day after the horizon read as one the
+collector missed, and only tests left it out. `data-page` went from the list's
+pages: no script, stylesheet or test read it.
+
+Built from `lifts-data` on two fixed dates, so that 31 December is still to come
+in one and missed in the other: 2 of 7 files are byte-identical, and the 5 pages
+differ only by `data-page` and the pager's script. The pager shows the same
+pages and scrolls on the same clicks in Chromium.
+
+Two more words changed on the same pass. "Every day of September 2026" became
+"September 2026" - the tabs above it and the banner both already say the
+month, and the heading did not need a fourth restatement in three words.
+"Hover a day in a bar for its detail," which had matched uisce's own hint
+character for character since the last review, was pointed back to plainer
+words: "Hover over a day for details."
