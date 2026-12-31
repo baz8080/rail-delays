@@ -37,7 +37,7 @@ DUBLIN = ZoneInfo("Europe/Dublin")
 # instant exists anywhere and days before it are "no data", never "quiet".
 COLLECTION_START = datetime(2026, 8, 8, 21, 30, 55, tzinfo=UTC)
 
-# This site's subject is every notice that is not one of those. The lift repo
+# This site's subject is every notice this does not match. The lift repo
 # publishes the lift outages; a notice about both machines is theirs, not this
 # site's, and `classify` there is the pattern this mirrors.
 LIFT_OR_ESCALATOR_OUTAGE = re.compile(r"\b(lifts?|escalators?)\b.*\bout of (order|service)\b", re.IGNORECASE)
