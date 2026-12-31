@@ -415,6 +415,13 @@ carries its cause - so nothing is lost, only a sentence that was answering a
 question a box hover does not need to answer. `FAMILY_LABEL` left `render.py`
 with it: nothing else read it.
 
+Two more words changed on the same pass. "Every day of September 2026" became
+"September 2026" - the tabs above it and the banner both already say the
+month, and the heading did not need a fourth restatement in three words.
+"Hover a day in a bar for its detail," which had matched uisce's own hint
+character for character since the last review, was pointed back to plainer
+words: "Hover over a day for details."
+
 ## The knock-on chip shortened - 2026-09-17
 
 "Knock-on from an earlier service" became "Knock-on delay" on the same review
@@ -799,10 +806,3 @@ Built from `lifts-data` on two fixed dates, so that 31 December is still to come
 in one and missed in the other: 2 of 7 files are byte-identical, and the 5 pages
 differ only by `data-page` and the pager's script. The pager shows the same
 pages and scrolls on the same clicks in Chromium.
-
-Two more words changed on the same pass. "Every day of September 2026" became
-"September 2026" - the tabs above it and the banner both already say the
-month, and the heading did not need a fourth restatement in three words.
-"Hover a day in a bar for its detail," which had matched uisce's own hint
-character for character since the last review, was pointed back to plainer
-words: "Hover over a day for details."
