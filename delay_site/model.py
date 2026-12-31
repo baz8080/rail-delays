@@ -387,7 +387,7 @@ def days_in(month_key):
     return (nxt - date(year, month, 1)).days
 
 
-# What the collector can say about a day.
+# The kinds of day in a month's bar.
 WATCHED = "watched"
 MISSED = "missed"
 STILL_TO_COME = "still to come"
@@ -399,22 +399,22 @@ class DayRow(NamedTuple):
     total: int | None  # disruptions listed, on a watched day
 
 
-def day_counts(disruptions, month_key, until, now):
+def day_counts(disruptions, month_key, horizon, now):
     """One row per day of the month, with how many disruptions were listed on it.
 
-    A day the collector did not cover is missed and has no total: a chart that
-    draws nothing and a chart that draws zero say different things. A day after
-    `now` is still to come.
+    A day before the first poll or after the horizon has no total. Drawing
+    nothing and drawing zero say different things. Such a day is still to come
+    if it is after `now`, and missed if not.
     """
     first_day = COLLECTION_START.astimezone(DUBLIN).date()
-    horizon_day = until.astimezone(DUBLIN).date()
+    horizon_day = horizon.astimezone(DUBLIN).date()
     today = now.astimezone(DUBLIN).date()
-    total = Counter(disruption.day for disruption in disruptions if disruption.day.strftime("%Y-%m") == month_key)
+    total_by_day = Counter(disruption.day for disruption in disruptions)
     rows = []
     for number in range(1, days_in(month_key) + 1):
         day = date(int(month_key[:4]), int(month_key[5:7]), number)
         if first_day <= day <= horizon_day:
-            rows.append(DayRow(day.isoformat(), WATCHED, total[day]))
+            rows.append(DayRow(day.isoformat(), WATCHED, total_by_day[day]))
         else:
             rows.append(DayRow(day.isoformat(), STILL_TO_COME if day > today else MISSED, None))
     return rows

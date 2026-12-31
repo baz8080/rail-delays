@@ -223,6 +223,7 @@ class ADayTheMonthHasNotReachedYet(unittest.TestCase):
         future = model.DayRow("2026-09-30", model.STILL_TO_COME, None)
         missed = model.DayRow("2026-08-01", model.MISSED, None)
         self.assertEqual(render.day_caption(future), "still to come")
+        self.assertEqual(render.day_code(future), render.FUTURE)
         self.assertEqual(render.day_caption(missed), "the collector missed this day")
 
     def test_the_key_says_nothing_about_it(self):

@@ -788,21 +788,22 @@ limit should go back up.
 ## The day row says which kind of day it is (2026-12-31)
 
 Measured, from the code quality review of December 2026. A day is watched,
-missed or still to come, and the row now says which: `model.DayRow` has a
-`status` and a `total`. Before, the row was a dict with `counts: None`,
-`total: None` and a `future` flag, and the caption, the bar and `band(None)`
-each worked the kind of day out again.
+missed or still to come. `model.DayRow` now says which in `status`, and has a
+`total`. Before, the row was a dict with `counts: None`, `total: None` and a
+`future` flag. The caption, the bar and `band(None)` each worked out the kind of
+day again.
 
-The family breakdown left the row with it. Nothing on a page had read it since
-the caption stopped naming families on 2026-09-17. "The day bar" still
-holds for anything that shows a breakdown again: a disruption can count in two
-families, so the breakdown is never summed.
+The family breakdown is gone from the row too. No page had read it since the
+caption stopped naming families on 2026-09-17. "The day bar" still applies if a
+breakdown is ever shown again. A disruption can count in two families, so never
+add them up.
 
-`day_counts` needs `now`. Left out, every day after the horizon read as one the
-collector missed, and only tests left it out. `data-page` went from the list's
-pages: no script, stylesheet or test read it.
+`day_counts` needs `now`. Without it, every day after the horizon read as missed
+by the collector. Only tests left it out. `data-page` is gone from the list's
+pages. No script, stylesheet or test read it. `render.EMPTY_LABEL` is now
+`UNWATCHED_LABEL`, beside `UNWATCHED_CODE`.
 
-Built from `lifts-data` on two fixed dates, so that 31 December is still to come
-in one and missed in the other: 2 of 7 files are byte-identical, and the 5 pages
-differ only by `data-page` and the pager's script. The pager shows the same
-pages and scrolls on the same clicks in Chromium.
+The site was built from `lifts-data` on two fixed dates. 31 December is still to
+come in one and missed in the other. 2 of 7 files are byte-identical. The 5
+pages differ only by `data-page` and the pager's script. In Chromium the pager
+shows the same pages and scrolls on the same clicks.

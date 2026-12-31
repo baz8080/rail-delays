@@ -47,11 +47,10 @@ BAND_LABEL = {
     NO_DATA: "no data",
 }
 
-EMPTY_CODE = {model.MISSED: NO_DATA, model.STILL_TO_COME: FUTURE}
+UNWATCHED_CODE = {model.MISSED: NO_DATA, model.STILL_TO_COME: FUTURE}
 
-# A missed day names the collector, not "data", so it doesn't echo "nothing
-# listed" two cells over.
-EMPTY_LABEL = {
+# A missed day names the collector: "no data" read like "nothing listed".
+UNWATCHED_LABEL = {
     model.MISSED: "the collector missed this day",
     model.STILL_TO_COME: "still to come",
 }
@@ -84,7 +83,7 @@ def day_caption(row):
     """A plain count, not a family breakdown - a fault and its own knock-on
     would count in both and could say more than the total."""
     if row.status != model.WATCHED:
-        return EMPTY_LABEL[row.status]
+        return UNWATCHED_LABEL[row.status]
     if not row.total:
         return "nothing listed"
     return f"{row.total} disruption" + ("" if row.total == 1 else "s")
@@ -92,15 +91,15 @@ def day_caption(row):
 
 def day_code(row):
     if row.status != model.WATCHED:
-        return EMPTY_CODE[row.status]
+        return UNWATCHED_CODE[row.status]
     return band(row.total)
 
 
 def day_bar(rows):
     cells = []
     for row in rows:
-        cap = f"{statusui.fmt_day(row.day)}: {day_caption(row)}"
-        cells.append(f'<i class="b{day_code(row)}" data-cap="{_esc(cap)}"></i>')
+        caption = f"{statusui.fmt_day(row.day)}: {day_caption(row)}"
+        cells.append(f'<i class="b{day_code(row)}" data-cap="{_esc(caption)}"></i>')
     return "".join(cells)
 
 
@@ -217,9 +216,9 @@ def tabs(month_key, months):
     return out
 
 
-def _page_of_cases(page, starts_hidden):
+def _page_of_cases(page_disruptions, starts_hidden):
     hidden = ' hidden="until-found"' if starts_hidden else ""
-    return f'<div class="page"{hidden}>' + "".join(case(disruption) for disruption in page) + "</div>"
+    return f'<div class="page"{hidden}>' + "".join(case(disruption) for disruption in page_disruptions) + "</div>"
 
 
 def paged_cases(disruptions):
