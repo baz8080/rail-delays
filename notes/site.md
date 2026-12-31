@@ -468,7 +468,7 @@ browser hides with `content-visibility: hidden` and reveals itself when
 find-in-page or a link lands inside, firing `beforematch` first. `pageDelays()`
 listens for it and moves the pager there (label, buttons, and the page it
 leaves going back to `until-found`), without the scroll a click makes, since
-the find has already scrolled. statusui's `[hidden]` rule leaves `until-found`
+the browser scrolls there itself. statusui's `[hidden]` rule leaves `until-found`
 out since 2026-10-02, or its `!important` would have hidden these pages from
 the find all over again.
 

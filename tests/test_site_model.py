@@ -87,17 +87,19 @@ class ARouteThatEmptiesOutIsStillTheSameDisruption(unittest.TestCase):
 
 class WhatTheSiteIsAbout(unittest.TestCase):
     def test_a_lift_notice_belongs_to_the_other_site(self):
-        self.assertFalse(model.ours("Athy - Lift out of order", "The lifts are out of service."))
-        self.assertFalse(model.ours("Connolly - Escalator out of order", "The Escalator is out of service."))
+        self.assertFalse(model.belongs_on_this_site("Athy - Lift out of order", "The lifts are out of service."))
+        self.assertFalse(
+            model.belongs_on_this_site("Connolly - Escalator out of order", "The Escalator is out of service.")
+        )
 
     def test_a_live_test_alert_is_not_published(self):
-        self.assertFalse(model.ours("Test HIM Alert Message 3 @ 10:49", "This is a Test HIM alert."))
+        self.assertFalse(model.belongs_on_this_site("Test HIM Alert Message 3 @ 10:49", "This is a Test HIM alert."))
 
     def test_a_suspension_that_never_says_delay_is_published(self):
         # The most severe events on the corpus never use the word, so a filter
         # on it would drop exactly the ones that matter most.
         self.assertTrue(
-            model.ours(
+            model.belongs_on_this_site(
                 "Services suspended between Newry and Portadown",
                 "Due to an incident on the line, services are suspended.",
             )

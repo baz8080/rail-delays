@@ -1,7 +1,7 @@
 """Emit the static site.
 
 One page per month: the newest is `index.html` and every earlier one is
-`m/<ym>.html`. That is what keeps the first download flat as the archive grows -
+`m/<month_key>.html`. That is what keeps the first download flat as the archive grows -
 a reader arriving cold gets one month, never the corpus - and it is the same
 reason the sibling lift site shards its outages per station.
 
@@ -199,17 +199,17 @@ def case(disruption):
     )
 
 
-def tabs(ym, months):
+def tabs(month_key, months):
     """The month links, relative to the page they sit on."""
-    newest = months[-1]
-    here_is_newest = ym == newest
+    newest_month = months[-1]
+    is_newest = month_key == newest_month
     out = ""
     for other in months:
-        if other == newest:
-            href = "index.html" if here_is_newest else "../index.html"
+        if other == newest_month:
+            href = "index.html" if is_newest else "../index.html"
         else:
-            href = f"m/{other}.html" if here_is_newest else f"{other}.html"
-        on = ' class="on"' if other == ym else ""
+            href = f"m/{other}.html" if is_newest else f"{other}.html"
+        on = ' class="on"' if other == month_key else ""
         out += f'<a href="{_esc(href)}"{on}>{_esc(month_label(other))}</a>'
     return out
 
@@ -221,10 +221,12 @@ def paged_cases(disruptions):
     if not ordered:
         return '<p class="empty">No disruption notice was listed this month.</p>'
     pages = [ordered[i : i + PAGE_SIZE] for i in range(0, len(ordered), PAGE_SIZE)]
-    later = ' hidden="until-found"'
+    hidden_attribute = ' hidden="until-found"'
     body = "".join(
-        f'<div class="page"{"" if n == 0 else later} data-page="{n + 1}">' + "".join(case(d) for d in page) + "</div>"
-        for n, page in enumerate(pages)
+        f'<div class="page"{"" if page_index == 0 else hidden_attribute} data-page="{page_index + 1}">'
+        + "".join(case(d) for d in page)
+        + "</div>"
+        for page_index, page in enumerate(pages)
     )
     if len(pages) < 2:
         return body
@@ -237,8 +239,8 @@ def paged_cases(disruptions):
     )
 
 
-def month_page(ym, disruptions, corpus, months, now, template, css):
-    rows = model.day_counts(corpus.disruptions, ym, corpus.horizon, now)
+def month_page(month_key, disruptions, corpus, months, now, template, css):
+    rows = model.day_counts(corpus.disruptions, month_key, corpus.horizon, now)
     cases = paged_cases(disruptions)
     # The no-JS read. freshness() replaces it in the browser, where the same
     # question can be put to the reader's own clock.
@@ -247,7 +249,7 @@ def month_page(ym, disruptions, corpus, months, now, template, css):
         observed = f'<span class="stale">{observed}</span>'
     routes = routes_named(disruptions)
     count = len(disruptions)
-    capacity = sum(1 for d in corpus.capacity if d.day.strftime("%Y-%m") == ym)
+    capacity = sum(1 for d in corpus.capacity if d.day.strftime("%Y-%m") == month_key)
     capacity_note = (
         f"{capacity} train{'s' if capacity != 1 else ''} had reduced capacity, but "
         f"{'they are' if capacity != 1 else 'it is'} not counted as a disruption."
@@ -255,21 +257,22 @@ def month_page(ym, disruptions, corpus, months, now, template, css):
         else ""
     )
     # A finished month gets a final figure, not "so far".
-    so_far = " so far" if ym == _dublin(corpus.horizon).strftime("%Y-%m") else ""
-    headline = f"<b>{_esc(month_label(ym) + so_far)}:</b> {count} disruption{'s' if count != 1 else ''} listed" + (
-        f" across {routes} route{'s' if routes != 1 else ''}" if routes else ""
+    so_far = " so far" if month_key == _dublin(corpus.horizon).strftime("%Y-%m") else ""
+    headline = (
+        f"<b>{_esc(month_label(month_key) + so_far)}:</b> {count} disruption{'s' if count != 1 else ''} listed"
+        + (f" across {routes} route{'s' if routes != 1 else ''}" if routes else "")
     )
     return statusui.assemble(
         template,
         {
             "SITE-CSS": css,
-            "CANONICAL": f"{BASE_URL}/" if ym == months[-1] else f"{BASE_URL}/m/{ym}.html",
-            "MONTH": _esc(month_label(ym)),
+            "CANONICAL": f"{BASE_URL}/" if month_key == months[-1] else f"{BASE_URL}/m/{month_key}.html",
+            "MONTH": _esc(month_label(month_key)),
             "HEADLINE": headline,
             "META": f"Data to {observed}",
             "OBSERVED": f"{corpus.horizon:%Y-%m-%dT%H:%M:00Z}",
             "STALE-HOURS": f"{model.STALE_AFTER.total_seconds() / 3600:g}",
-            "TABS": tabs(ym, months),
+            "TABS": tabs(month_key, months),
             "TILES": tiles(disruptions),
             "BAR": day_bar(rows),
             "LEGEND": legend(),
@@ -289,11 +292,13 @@ def write(site_dir, corpus, now):
     grouped = model.by_month(corpus.disruptions)
 
     paths = []
-    for ym in months:
-        page = month_page(ym, grouped.get(ym, []), corpus, months, now, template, css)
-        newest = ym == months[-1]
-        (site_dir / "index.html" if newest else site_dir / "m" / f"{ym}.html").write_text(page, encoding="utf-8")
-        paths.append("" if newest else f"m/{ym}.html")
+    for month_key in months:
+        page = month_page(month_key, grouped.get(month_key, []), corpus, months, now, template, css)
+        is_newest = month_key == months[-1]
+        (site_dir / "index.html" if is_newest else site_dir / "m" / f"{month_key}.html").write_text(
+            page, encoding="utf-8"
+        )
+        paths.append("" if is_newest else f"m/{month_key}.html")
 
     (site_dir / "sitemap.xml").write_text(statusui.sitemap(BASE_URL, paths, now.strftime("%Y-%m-%d")), encoding="utf-8")
     (site_dir / "robots.txt").write_text(statusui.robots(BASE_URL), encoding="utf-8")
