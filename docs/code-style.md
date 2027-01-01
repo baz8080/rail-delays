@@ -26,7 +26,7 @@ The data-shape traps in `CLAUDE.md` are what a comment worth keeping looks like 
 
 ## Code copied between repos
 
-Some files here are close copies of files in another repo. If you fix a bug in one, check the other.
+Some files here share code with files in another repo. If you fix a bug in one, check the other.
 
 - `scripts/check-site.sh`: in lifts and esb
 - `tests/test_site_cli.py`: in lifts
