@@ -24,6 +24,13 @@ Before writing one of these again, use the one that exists:
 Beyond the list in general § Comments, a dependency nothing else records also earns a comment.
 The data-shape traps in `CLAUDE.md` are what a comment worth keeping looks like here.
 
+## Code copied between repos
+
+Some files here are close copies of files in another repo. If you fix a bug in one, check the other.
+
+- `scripts/check-site.sh`: in lifts and esb
+- `tests/test_site_cli.py`: in lifts
+
 ## The statusui pin
 
 - **Owner's rule, pull-requests "Branch, draft, ready" 1:** the Build site workflow commits a new
@@ -42,8 +49,8 @@ No changed-lines check of its own: the shared one comes through the house sync.
 ## Dashes
 
 Owner's rule, writing § Punctuation: no en dash either, not even in a numeric range. Barry writes
-a plain hyphen wherever a dash is needed, so a range here is `2019-2024`. `scripts/no-em-dash.sh`
-holds it as a plain byte grep over every tracked file outside `.house/`.
+a plain hyphen wherever a dash is needed, so a range here is `2019-2024`. The shared style check
+refuses both dashes on every changed line of every text file.
 
 ## Proving a sweep safe
 

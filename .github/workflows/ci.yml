@@ -39,10 +39,6 @@ jobs:
       - name: Lint
         run: uv run ruff check
 
-      # The house dash is a spaced hyphen. See CLAUDE.md.
-      - name: No em dashes
-        run: ./scripts/no-em-dash.sh
-
   test:
     if: github.event.pull_request.draft != true
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
