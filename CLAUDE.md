@@ -109,7 +109,7 @@ pointers only, never the rationale, or it becomes the thing it exists to fix.
 
 ## Punctuation
 
-`scripts/no-em-dash.sh` checks the tracked files (`docs/code-style.md` § Dashes).
+No em dashes or en dashes: `.house/style_check.py` refuses both (`docs/code-style.md` § Dashes).
 
 ## Before changing anything the site publishes
 
